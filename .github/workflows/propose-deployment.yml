@@ -1,0 +1,94 @@
+# Reusable: when an app publishes a GitHub Release, ask csk-infra to open a deployment PR that pins
+# the release's images in the app's production stack. Publishing still deploys nothing: merging that
+# PR does.
+#
+#   on:
+#     release:
+#       types: [published]
+#   jobs:
+#     propose:
+#       uses: chalmers-choir/.github/.github/workflows/propose-deployment.yml@v1
+#       with:
+#         app: klokkylen
+#         migrations: apps/api/drizzle
+#       secrets:
+#         CSK_INFRA_TOKEN: ${{ secrets.CSK_INFRA_TOKEN }}
+#
+# CSK_INFRA_TOKEN is a fine-grained token with "Actions: Read and write" on csk-infra only: it can
+# start csk-infra's "Propose deployment" workflow and nothing else. Without it this skips with a
+# notice. csk-infra checks the app, image names, version and digests before it edits anything.
+
+name: Propose deployment
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: The app's folder under production/ in csk-infra, e.g. "klokkylen".
+        type: string
+        required: true
+      migrations:
+        description: >
+          Path of the app's migrations. The PR says whether it changed since the previous tag. Leave
+          empty if the app has none.
+        type: string
+        default: ""
+      infra-repo:
+        description: The csk-infra repository.
+        type: string
+        default: chalmers-choir/csk-infra
+    secrets:
+      CSK_INFRA_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Ask csk-infra for a deployment PR
+        env:
+          GH_TOKEN: ${{ secrets.CSK_INFRA_TOKEN }}
+          INFRA_REPO: ${{ inputs.infra-repo }}
+          APP: ${{ inputs.app }}
+          MIGRATIONS_DIR: ${{ inputs.migrations }}
+          TAG: ${{ github.event.release.tag_name }}
+          NOTES: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAG" ]; then
+            echo "::error::Call this from a workflow triggered by a published release."
+            exit 1
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::CSK_INFRA_TOKEN is not set; open the deployment PR in $INFRA_REPO by hand."
+            exit 0
+          fi
+          # The release workflow lists each image as ghcr.io/<owner>/<image>:<version>@sha256:<digest>.
+          images="$(grep -oE 'ghcr\.io/[a-z0-9-]+/[a-z0-9-]+:[^@` ]+@sha256:[0-9a-f]{64}' <<<"$NOTES" | sort -u | tr '\n' ' ' || true)"
+          if [ -z "$images" ]; then
+            echo "::error::The release notes list no pinned images; was the release drafted by the Release workflow?"
+            exit 1
+          fi
+          previous="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "${TAG}^" 2>/dev/null || true)"
+          if [ -z "$MIGRATIONS_DIR" ]; then
+            migrations=no
+          elif [ -z "$previous" ]; then
+            migrations=unknown
+          elif git diff --quiet "$previous" "$TAG" -- "$MIGRATIONS_DIR"; then
+            migrations=no
+          else
+            migrations=yes
+          fi
+          gh workflow run propose-deployment.yml --repo "$INFRA_REPO" \
+            -f app="$APP" -f version="${TAG#v}" -f images="$images" \
+            -f release_url="$RELEASE_URL" -f migrations="$migrations"
+          echo "Asked $INFRA_REPO to propose $APP ${TAG#v} (migrations: $migrations)."

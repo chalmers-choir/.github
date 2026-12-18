@@ -1,0 +1,38 @@
+# Publishes the release images when a version tag is pushed, then drafts the GitHub Release.
+#
+#   git tag -a v0.1.0 -m "My app v0.1.0" && git push origin v0.1.0
+#
+# Runs this repository's checks on the tagged commit, then the shared release workflow in
+# chalmers-choir/.github. Move the changelog's Unreleased entries into "## vX.Y.Z — YYYY-MM-DD"
+# before tagging, review the draft release, and publish it.
+
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    # Your checks workflow, which needs `on: workflow_call`.
+    uses: ./.github/workflows/checks.yml
+
+  release:
+    needs: checks
+    uses: chalmers-choir/.github/.github/workflows/release.yml@v1
+    permissions:
+      contents: write
+      packages: write
+    with:
+      title: My app
+      images: |
+        [
+          { "name": "my-app", "label": "App", "file": "Dockerfile" }
+        ]

@@ -1,0 +1,6 @@
+{
+  "name": "CSK propose deployment",
+  "description": "When a release is published, ask csk-infra to open a PR that pins its images in production.",
+  "iconName": "octicon rocket",
+  "categories": ["Deployment"]
+}

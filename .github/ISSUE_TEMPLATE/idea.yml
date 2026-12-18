@@ -1,0 +1,16 @@
+name: Idea or request
+description: Something an app should do, or do differently.
+labels: ["needs-triage"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need?
+      description: Describe the situation and what would help, rather than a finished solution.
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is it for?
+      description: Members, a section, the board, administrators…

@@ -1,0 +1,6 @@
+{
+  "name": "CSK release",
+  "description": "On a version tag: run the checks, publish the images to GHCR and draft the GitHub Release from the changelog.",
+  "iconName": "octicon package",
+  "categories": ["Deployment", "Containers"]
+}

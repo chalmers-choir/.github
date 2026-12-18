@@ -1,0 +1,185 @@
+# Reusable: publish an app's release images to GHCR, then draft its GitHub Release.
+#
+# Call it from the app's own tag-triggered workflow, after the app's checks:
+#
+#   on:
+#     push:
+#       tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+#   jobs:
+#     checks:
+#       uses: ./.github/workflows/checks.yml
+#     release:
+#       needs: checks
+#       uses: chalmers-choir/.github/.github/workflows/release.yml@v1
+#       permissions:
+#         contents: write
+#         packages: write
+#       with:
+#         title: Klokkylen
+#         images: |
+#           [
+#             { "name": "klokkylen-api", "label": "API", "file": "deploy/Dockerfile", "target": "api" },
+#             { "name": "klokkylen-web", "label": "Web", "file": "deploy/Dockerfile", "target": "web" }
+#           ]
+#
+# Each image is built once for linux/amd64 and pushed as ghcr.io/<owner>/<name>, tagged with the
+# version (v1.2.3 → 1.2.3) and sha-<commit>. The draft release holds the CHANGELOG section headed
+# "## v1.2.3 — date", a table of image references pinned by digest, and generated PR notes; 0.x and
+# -rc versions are pre-releases. A maintainer reviews and publishes the draft. Nothing here deploys:
+# production changes when csk-infra pins the new digests.
+
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      title:
+        description: The app's name in the release title, e.g. "CSK Hub" → "CSK Hub v1.2.3".
+        type: string
+        required: true
+      images:
+        description: >
+          JSON array of images: name (GHCR image name), label (row in the release notes), file
+          (Dockerfile path, default "Dockerfile"), target (build stage, optional).
+        type: string
+        required: true
+      build-args:
+        description: >
+          Build arguments for every image, one KEY=VALUE per line. An empty value fails the release,
+          so a missing repository variable can't produce a broken image.
+        type: string
+        default: ""
+      bare-sha-tag:
+        description: Also tag each image with the bare commit SHA (for deploy scripts that expect it).
+        type: boolean
+        default: false
+      changelog:
+        description: Path of the changelog to take the release notes from.
+        type: string
+        default: CHANGELOG.md
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Image ${{ matrix.image.name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        image: ${{ fromJSON(inputs.images) }}
+    steps:
+      - name: Check the build arguments
+        env:
+          BUILD_ARGS: ${{ inputs.build-args }}
+        run: |
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            if [[ ! "$line" =~ ^[A-Za-z_][A-Za-z0-9_]*=.+ ]]; then
+              echo "::error::Build argument '${line%%=*}' is empty or malformed. Set the repository variable it comes from."
+              exit 1
+            fi
+          done <<< "$BUILD_ARGS"
+
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha,prefix=sha-,format=long
+            type=sha,prefix=,format=long,enable=${{ inputs.bare-sha-tag }}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.image.file || 'Dockerfile' }}
+          target: ${{ matrix.image.target }}
+          build-args: ${{ inputs.build-args }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.image.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}
+
+      - name: Record the digest
+        env:
+          REF: ghcr.io/${{ github.repository_owner }}/${{ matrix.image.name }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          NAME: ${{ matrix.image.name }}
+        run: |
+          mkdir -p digests
+          echo "${REF}:${GITHUB_REF_NAME#v}@${DIGEST}" > "digests/${NAME}"
+          echo "- \`$(cat "digests/${NAME}")\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.image.name }}
+          path: digests/${{ matrix.image.name }}
+          retention-days: 7
+
+  # Only this job may write releases, and only after every image is published.
+  draft-release:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digest-*
+          merge-multiple: true
+          path: digests
+
+      - name: Draft the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TITLE: ${{ inputs.title }}
+          IMAGES: ${{ inputs.images }}
+          CHANGELOG: ${{ inputs.changelog }}
+        run: |
+          version="${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "A release for $TAG already exists; leaving it as it is. The digests are in the image jobs' summaries."
+            exit 0
+          fi
+          {
+            # The changelog section headed "## vX.Y.Z — date", up to the next heading of that level.
+            awk -v tag="$TAG" '
+              $0 ~ "^## " { if (found) exit; if ($2 == tag) { found = 1; next } }
+              found { print }
+            ' "$CHANGELOG"
+            echo
+            echo "## Images"
+            echo
+            echo "| Image | Reference |"
+            echo "| --- | --- |"
+            # In the order the caller listed them.
+            jq -r '.[] | [.name, (.label // .name)] | @tsv' <<< "$IMAGES" |
+              while IFS=$'\t' read -r name label; do
+                echo "| ${label} | \`$(cat "digests/${name}")\` |"
+              done
+          } > notes.md
+          flags=(--draft --verify-tag --generate-notes --title "${TITLE} ${TAG}" --notes-file notes.md)
+          # Beta (0.x) and release candidates are pre-releases.
+          if [[ "$version" == 0.* || "$version" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" "${flags[@]}"
