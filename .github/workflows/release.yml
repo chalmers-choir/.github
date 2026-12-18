@@ -99,6 +99,8 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image.name }}
+          # No moving "latest": production pins digests, and nothing should pull an unpinned image.
+          flavor: latest=false
           tags: |
             type=semver,pattern={{version}}
             type=sha,prefix=sha-,format=long
