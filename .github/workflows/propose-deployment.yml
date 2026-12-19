@@ -37,6 +37,10 @@ on:
         description: The csk-infra repository.
         type: string
         default: chalmers-choir/csk-infra
+      shared-ref:
+        description: The ref of chalmers-choir/.github whose scripts to run; match the @ref you call.
+        type: string
+        default: v1
     secrets:
       CSK_INFRA_TOKEN:
         required: false
@@ -51,6 +55,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/checkout@v5
+        with:
+          repository: chalmers-choir/.github
+          ref: ${{ inputs.shared-ref }}
+          path: .shared
           persist-credentials: false
 
       - name: Ask csk-infra to deploy the release
@@ -72,30 +83,5 @@ jobs:
             echo "::notice::CSK_INFRA_TOKEN is not set; open the deployment PR in $INFRA_REPO by hand."
             exit 0
           fi
-          # The release workflow lists each image as ghcr.io/<owner>/<image>:<version>@sha256:<digest>.
-          images="$(grep -oE 'ghcr\.io/[a-z0-9-]+/[a-z0-9-]+:[^@` ]+@sha256:[0-9a-f]{64}' <<<"$NOTES" | sort -u | tr '\n' ' ' || true)"
-          if [ -z "$images" ]; then
-            echo "::error::The release notes list no pinned images; was the release drafted by the Release workflow?"
-            exit 1
-          fi
-          # The release to compare migrations with. For a real release, the previous real one, which
-          # production runs: comparing with its own release candidate would hide migrations the
-          # candidate added. For a test release, the previous tag of any kind.
-          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            previous="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude 'v*-*' "${TAG}^" 2>/dev/null || true)"
-          else
-            previous="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "${TAG}^" 2>/dev/null || true)"
-          fi
-          if [ -z "$MIGRATIONS_DIR" ]; then
-            migrations=no
-          elif [ -z "$previous" ]; then
-            migrations=unknown
-          elif git diff --quiet "$previous" "$TAG" -- "$MIGRATIONS_DIR"; then
-            migrations=no
-          else
-            migrations=yes
-          fi
-          gh workflow run propose-deployment.yml --repo "$INFRA_REPO" \
-            -f app="$APP" -f version="${TAG#v}" -f images="$images" \
-            -f release_url="$RELEASE_URL" -f migrations="$migrations"
-          echo "Asked $INFRA_REPO to deploy $APP ${TAG#v} (migrations since ${previous:-the first release}: $migrations)."
+          .shared/scripts/request-deployment.sh --tag "$TAG" --app "$APP" \
+            --migrations "$MIGRATIONS_DIR" --infra-repo "$INFRA_REPO"

@@ -6,6 +6,7 @@ Shared GitHub setup for the organization's repositories.
 | --- | --- |
 | `.github/workflows/release.yml` | Reusable: publish an app's images to GHCR on a version tag and draft its release from the changelog |
 | `.github/workflows/propose-deployment.yml` | Reusable: when a release is published, ask csk-infra for a deployment PR |
+| `scripts/` | What the two workflows run, also runnable from a laptop when Actions can't ([scripts/README.md](scripts/README.md)) |
 | `workflow-templates/` | Starter workflows that call the two above (Actions → New workflow) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `SECURITY.md` | Defaults for every repository in the organization without its own |
 | `profile/README.md` | The organization's profile page |
@@ -22,6 +23,11 @@ The conventions they expect:
 - **Images** on GHCR as `ghcr.io/<owner>/<name>`, tagged with the version and `sha-<commit>`.
 - **Deployments** are PRs in [csk-infra](https://github.com/chalmers-choir/csk-infra) that pin images
   by digest. Publishing a release only proposes one.
+
+## Without GitHub Actions
+
+Every step of both workflows is a script in [scripts/](scripts/README.md), so a release, from images
+to the csk-infra deployment, can be run from a laptop with the same result.
 
 ## Changing them
 
