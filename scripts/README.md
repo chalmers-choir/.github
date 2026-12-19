@@ -39,6 +39,9 @@ gh auth token | docker login ghcr.io -u "$(gh api user -q .login)" --password-st
      | tee images.txt
    ```
 
+   Every image also gets the build argument `APP_VERSION` (`0.3.0`), which the apps report on
+   `/api/health`.
+
 2. Draft the release, one `<label>=<reference>` per image:
 
    ```bash
