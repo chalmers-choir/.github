@@ -8,6 +8,8 @@
 # Each image is built once for linux/amd64 from a clean worktree of the tag and pushed as
 # ghcr.io/<owner>/<name>, tagged with the version (v1.2.3 → 1.2.3) and sha-<commit>, never a moving
 # tag. It prints one line per image, <name> <reference with digest>, which draft-release.sh takes.
+# Every build also gets APP_VERSION=<version> (1.2.3), so an image can report what it serves (each
+# app's /api/health does, which the post-deploy check in csk-infra waits for).
 #
 # <owner> defaults to the owner of the origin remote's repository. An empty build argument
 # fails, so a missing value can't produce a broken image. Pushing uses Docker's login to ghcr.io
@@ -63,6 +65,7 @@ for spec in "${images[@]}"; do
   args=(--platform linux/amd64 --file "$work/$file" --tag "$ref:$version" --tag "$ref:sha-$commit")
   $bare_sha && args+=(--tag "$ref:$commit")
   [ -n "$target" ] && args+=(--target "$target")
+  args+=(--build-arg "APP_VERSION=$version")
   for arg in "${build_args[@]+"${build_args[@]}"}"; do args+=(--build-arg "$arg"); done
   # In GitHub Actions, reuse layers from the previous release (BUILDX_CACHE=gha).
   [ "${BUILDX_CACHE:-}" = gha ] && args+=(--cache-from "type=gha,scope=$name" --cache-to "type=gha,mode=max,scope=$name")
