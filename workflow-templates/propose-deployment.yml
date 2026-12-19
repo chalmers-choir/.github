@@ -1,5 +1,6 @@
-# When a GitHub Release is published, asks csk-infra to open a deployment PR that pins the release's
-# images. Merging that PR is what deploys.
+# When a GitHub Release is published, asks csk-infra to deploy it: a test release (v0.3.0-rc.1) to
+# staging only, a real release (v0.3.0) to staging and as a deployment PR for production. Merging
+# that PR is what deploys to production.
 #
 # Needs the secret CSK_INFRA_TOKEN (see csk-infra's runbooks/deployment.md) and a stack for this app
 # under production/<app>/ in csk-infra.
