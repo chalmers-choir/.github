@@ -17,6 +17,23 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual({r["type"] for r in tags["rules"]}, {"deletion", "update"})
         self.assertIn("required_status_checks", {r["type"] for r in branch["rules"]})
 
+    def test_single_gate_for_every_repo(self):
+        for name, config in settings.CONFIG.items():
+            with self.subTest(repo=name):
+                branch = next(r for r in settings.rulesets(config) if r["name"] == "Choir branch")
+                checks = [rule["parameters"]["required_status_checks"] for rule in branch["rules"]
+                          if rule["type"] == "required_status_checks"]
+                self.assertEqual(checks, [[{"context": "required", "integration_id": 15368}]])
+
+    def test_gate_must_have_passed_on_actions(self):
+        pr = {"head": {"sha": "abc"}}
+        for provider, conclusion in [(15368, "skipped"), (1, "success"), (15368, "success")]:
+            run = {"app": {"id": provider}, "name": "required", "conclusion": conclusion}
+            with patch.object(settings, "api", side_effect=[[pr], {"check_runs": [run]}]):
+                missing = settings.validate_checks({"full_name": "org/repo"})
+                self.assertEqual(missing, [] if provider == 15368 and conclusion == "success"
+                                 else ["required"])
+
     def test_infra(self):
         branch, tags = settings.rulesets(settings.CONFIG["csk-infra"])
         rules = {r["type"]: r.get("parameters") for r in branch["rules"]}

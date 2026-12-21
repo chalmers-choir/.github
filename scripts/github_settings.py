@@ -16,6 +16,7 @@ OWNERS = f"* @{ORG}/{TEAM}\n"
 FILE = ".github/CODEOWNERS"
 CONFIG = json.loads((Path(__file__).resolve().parents[1] / "github/repositories.json").read_text())
 ACTIONS = 15368
+REQUIRED = "required"
 
 
 def api(path, method="GET", data=None, missing=False):
@@ -58,13 +59,11 @@ def rulesets(config):
         yield policy("review", [pr(True)], [
             {"actor_type": "RepositoryRole", "actor_id": 5, "bypass_mode": "pull_request"}])
     branch = protect + [{"type": "required_linear_history"}, pr(False)]
-    if config["checks"]:
-        branch.append({"type": "required_status_checks", "parameters": {
-            "strict_required_status_checks_policy": config.get("strict", False),
-            "do_not_enforce_on_create": False,
-            "required_status_checks": [{"context": name, "integration_id": ACTIONS}
-                                       for name in config["checks"]],
-        }})
+    branch.append({"type": "required_status_checks", "parameters": {
+        "strict_required_status_checks_policy": config.get("strict", False),
+        "do_not_enforce_on_create": False,
+        "required_status_checks": [{"context": REQUIRED, "integration_id": ACTIONS}],
+    }})
     yield policy("branch", branch)
     yield policy("releases", [{"type": "deletion"}, {"type": "update"}], tags=["refs/tags/" + tag
                                            for tag in ["v*", *config.get("tags", [])]])
@@ -175,12 +174,13 @@ def inspect_repo(name, public):
 
 def validate_checks(repo):
     root = "repos/" + repo["full_name"]
-    needed = set(CONFIG[repo["name"]]["checks"])
+    needed = {REQUIRED}
     for pr in api(root + "/pulls?state=all&per_page=10"):
         if not needed:
             break
         runs = api(root + "/commits/" + pr["head"]["sha"] + "/check-runs?per_page=100")
-        needed -= {run["name"] for run in runs["check_runs"] if run["app"]["id"] == ACTIONS}
+        needed -= {run["name"] for run in runs["check_runs"] if run["app"]["id"] == ACTIONS
+                   and run["conclusion"] == "success"}
     return sorted(needed)
 
 

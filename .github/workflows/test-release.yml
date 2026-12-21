@@ -20,3 +20,15 @@ jobs:
       - run: python3 scripts/test_dev.py
       - run: python3 scripts/test_github_settings.py
       - run: shellcheck scripts/*.sh
+
+  required:
+    needs: [test]
+    name: ${{ github.event_name == 'pull_request' && 'required' || 'non-PR summary' }}
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every dependency to succeed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"
