@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ORG = "chalmers-choir"
@@ -251,8 +252,16 @@ def main():
         if args.apply:
             for change in changes:
                 api(*change)
-            if changes and inspect_repo(repo["name"], False)[2]:
-                raise RuntimeError(f"{repo['name']}: drift after apply")
+            if changes:
+                # GitHub can briefly serve the old state after a successful write.
+                for delay in (0, 3, 8):
+                    time.sleep(delay)
+                    _, owners, pending, details, errors = inspect_repo(repo["name"], False)
+                    if owners == OWNERS and not pending and not errors:
+                        break
+                else:
+                    print(*details, *errors, sep="\n", file=sys.stderr)
+                    raise RuntimeError(f"{repo['name']}: drift after apply")
     return int(drift and (args.check or args.public_check))
 
 
