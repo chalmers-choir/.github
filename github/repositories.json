@@ -1,0 +1,10 @@
+{
+  "csk-hub": {"adopt": 20584712, "checks": ["release / release"]},
+  "csk-bookie": {"adopt": 27659125, "checks": ["release / release"]},
+  "chalmers-sangkor": {"adopt": 28883809, "checks": ["check", "release-image"]},
+  "klokkylen": {"adopt": 28959142, "checks": ["web", "api"]},
+  "utantill": {"adopt": 29973792, "checks": ["verify"]},
+  "csk-shared": {"checks": ["check"], "tags": ["maintenance-v*", "release-notes/v*"]},
+  ".github": {"checks": ["test"]},
+  "csk-infra": {"adopt": 29869751, "checks": ["stacks"], "strict": true, "review": false, "rebase": false}
+}
