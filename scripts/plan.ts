@@ -72,6 +72,7 @@ function plan() {
 	const changed = old !== v && !initial;
 	const config = "release-notes.config.json";
 	let announcement = "";
+	let validationFailure: unknown;
 	const merged = () =>
 		api("/commits/" + sha + "/pulls").find(
 			(p: any) => p.merged_at && p.base.ref === event.repository.default_branch,
@@ -83,21 +84,32 @@ function plan() {
 	) {
 		const labels = (pr ?? merged())?.labels ?? [];
 		const skip = labels.some((l: any) => l.name === "skip-whats-new");
-		announcement = execFileSync(
-			"bunx",
-			[
-				"@chalmers-choir/release-notes@0.1.0",
-				"validate",
-				base,
-				sha,
-				...(skip ? ["--skip"] : []),
-			],
-			{
-				cwd: "..",
-				encoding: "utf8",
-				env: { ...process.env, GIT_DIR: process.cwd() + "/.git", GH_TOKEN: "" },
-			},
-		);
+		try {
+			announcement = execFileSync(
+				"bunx",
+				[
+					"@chalmers-choir/release-notes@0.1.0",
+					"validate",
+					base,
+					sha,
+					...(skip ? ["--skip"] : []),
+				],
+				{
+					cwd: "..",
+					encoding: "utf8",
+					env: {
+						...process.env,
+						GIT_DIR: process.cwd() + "/.git",
+						GH_TOKEN: "",
+					},
+				},
+			);
+		} catch (error) {
+			if (!pr || !changed) throw error;
+			validationFailure = error;
+			const path = "releases/v" + v + ".json";
+			if (valid(v) && exists(sha, path)) announcement = read(sha, path);
+		}
 	}
 	if (!changed) {
 		if (pr && pr.action === "synchronize") comment("");
@@ -246,6 +258,7 @@ function plan() {
 			? "\n\n### Localized announcement\n\n    " +
 				announcement.replaceAll("\n", "\n    ")
 			: "");
+	if (validationFailure) throw validationFailure;
 	if (pr) {
 		comment(
 			preview.slice(0, 64000) +
@@ -266,7 +279,8 @@ try {
 } catch (e) {
 	if (pr)
 		comment(
-			preview + "\n\n❌ Validation failed. See the release check for details.",
+			preview.slice(0, 64000) +
+				"\n\n❌ Validation failed. Any announcement above is unverified. See the release check for details.",
 		);
 	throw e;
 }

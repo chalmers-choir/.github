@@ -18,7 +18,7 @@ jobs:
       pull-requests: write
       id-token: write
     concurrency:
-      group: package-release-${{ github.event.pull_request.number || github.sha }}-${{ inputs.package }}
+      group: package-release-${{ github.event.pull_request.number || 'publish' }}-${{ inputs.package }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v6
