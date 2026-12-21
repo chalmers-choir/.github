@@ -1,5 +1,0 @@
-blank_issues_enabled: true
-contact_links:
-  - name: Report a security problem
-    url: https://github.com/chalmers-choir/.github/blob/main/SECURITY.md
-    about: Please don't open a public issue for security problems.
