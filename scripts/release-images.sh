@@ -41,7 +41,7 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown argument $1" >&2; usage >&2; exit 2 ;;
   esac
 done
-[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "--tag must be vX.Y.Z[-suffix]" >&2; exit 2; }
+[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "--tag must be vX.Y.Z[-suffix]" >&2; exit 2; }
 [ ${#images[@]} -gt 0 ] || { echo "Give at least one --image" >&2; exit 2; }
 for arg in "${build_args[@]+"${build_args[@]}"}"; do
   [[ "$arg" =~ ^[A-Za-z_][A-Za-z0-9_]*=.+ ]] || { echo "Build argument '${arg%%=*}' is empty or malformed" >&2; exit 1; }

@@ -12,4 +12,4 @@
 
 **Blast Radius:** <!-- one word: what could break, e.g. "none", "auth", "media", "layout" -->
 
-<!-- Changes visible to members or administrators, or needing configuration or a migration, get a CHANGELOG entry under Unreleased. -->
+<!-- Include configuration and migration details. Check the preview on release PRs. -->

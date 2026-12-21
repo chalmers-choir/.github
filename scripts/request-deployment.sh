@@ -43,7 +43,7 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown argument $1" >&2; usage >&2; exit 2 ;;
   esac
 done
-[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "--tag must be vX.Y.Z[-suffix]" >&2; exit 2; }
+[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "--tag must be vX.Y.Z[-suffix]" >&2; exit 2; }
 [ -n "$app" ] || { usage >&2; exit 2; }
 [ -n "$repo" ] || repo="$(origin_repo)"
 
@@ -90,7 +90,7 @@ elif $dry_run; then
   echo "  release_url: $release_url"
 else
   gh workflow run propose-deployment.yml --repo "$infra_repo" \
-    -f app="$app" -f version="${tag#v}" -f images="$images" \
+    -f sha="$(git rev-parse "$tag^{commit}")" -f app="$app" -f version="${tag#v}" -f images="$images" \
     -f release_url="$release_url" -f migrations="$migrations"
   echo "Asked $infra_repo to deploy $app ${tag#v}."
 fi
