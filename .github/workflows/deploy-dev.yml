@@ -1,0 +1,179 @@
+name: Deploy shared dev
+
+on:
+  workflow_call:
+    outputs:
+      url:
+        description: Verified preview origin
+        value: ${{ jobs.deploy.outputs.url }}
+    secrets:
+      CSK_INFRA_TOKEN:
+        required: true
+    inputs:
+      app:
+        required: true
+        type: string
+      # Manual dispatch can pass numeric inputs as strings. Validate the ID in resolve.
+      pr:
+        required: true
+        type: string
+
+concurrency:
+  group: shared-dev-${{ inputs.app }}
+  cancel-in-progress: false
+
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      host: ${{ steps.resolve.outputs.host }}
+    steps:
+      - id: resolve
+        name: Resolve open same-repository PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          case "$APP" in
+            csk-hub) domain=dev-portal ;;
+            csk-bookie) domain=dev-bookie ;;
+            klokkylen|utantill) domain=dev-$APP ;;
+            chalmers-sangkor) domain=dev ;;
+            *) exit 1 ;;
+          esac
+          echo "host=$domain.chalmerssangkor.se" >> "$GITHUB_OUTPUT"
+          permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_ACTOR/permission" --jq .permission)
+          case "$permission" in
+            admin|write|maintain) ;;
+            *) echo '::error::Shared dev requires repository write access'; exit 1 ;;
+          esac
+          [[ "$PR" =~ ^[1-9][0-9]*$ && "$GITHUB_REPOSITORY" == "chalmers-choir/$APP" ]]
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+            jq -er --arg repo "$GITHUB_REPOSITORY" 'select(.state=="open" and .head.repo.full_name==$repo) | .head.sha')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
+            comment=$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")
+            gh api --silent "repos/$GITHUB_REPOSITORY/issues/comments/$comment/reactions" -f content=+1
+          fi
+
+  build:
+    needs: authorize
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.images.outputs.version }}
+      api: ${{ steps.images.outputs.api }}
+      web: ${{ steps.images.outputs.web }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.authorize.outputs.sha }}
+          persist-credentials: false
+          path: source
+      - id: images
+        name: Publish immutable API and web images
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+          SHA: ${{ needs.authorize.outputs.sha }}
+        run: |
+          set -euo pipefail
+          VERSION="dev-$SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          targets=(api web)
+          case "$APP" in utantill|chalmers-sangkor) targets=(app) ;; esac
+          for target in "${targets[@]}"; do
+            file=source/deploy/Dockerfile
+            args=()
+            image=$GITHUB_REPOSITORY-$target
+            output=$target
+            case "$APP" in
+              csk-bookie) file="source/deploy/$target.Dockerfile" ;;
+              csk-hub|klokkylen) args=(--target "$target") ;;
+              utantill|chalmers-sangkor) image=$GITHUB_REPOSITORY; output=api ;;
+              *) exit 1 ;;
+            esac
+            tag="ghcr.io/$image:$VERSION"
+            docker buildx build --file "$file" "${args[@]}" \
+              --build-arg "APP_VERSION=$VERSION" --tag "$tag" --push \
+              --metadata-file "$RUNNER_TEMP/$target.json" source
+            digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/$target.json")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            echo "$output=$tag@$digest" >> "$GITHUB_OUTPUT"
+          done
+
+  deploy:
+    needs: [authorize, build]
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      url: ${{ steps.health.outputs.url }}
+    environment:
+      name: dev
+      url: https://${{ needs.authorize.outputs.host }}
+    steps:
+      - name: Dispatch the trusted infra workflow
+        env:
+          GH_TOKEN: ${{ secrets.CSK_INFRA_TOKEN }}
+          APP: ${{ inputs.app }}
+          API_IMAGE: ${{ needs.build.outputs.api }}
+          WEB_IMAGE: ${{ needs.build.outputs.web }}
+        run: |
+          set -euo pipefail
+          gh workflow run pin-dev.yml -R chalmers-choir/csk-infra --ref main \
+            -f "app=$APP" -f "api=$API_IMAGE" -f "web=$WEB_IMAGE"
+      - name: Wait for this build and the web frontend
+        id: health
+        env:
+          HOST: ${{ needs.authorize.outputs.host }}
+          WEB_IMAGE: ${{ needs.build.outputs.web }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          check_web() {
+            if [[ -n "$WEB_IMAGE" ]]; then
+              local web_version
+              web_version=$(curl -fsS --max-time 5 "https://$HOST/build-version.txt") || return 1
+              [[ "$web_version" == "$VERSION" ]] || return 1
+            fi
+            [[ "$(curl -fsSL --max-time 10 -o /dev/null -w '%{http_code}' "https://$HOST/")" == 200 ]]
+          }
+          for _ in {1..72}; do
+            if curl -fsSL --max-time 5 "https://$HOST/api/health" |
+              jq -e --arg version "$VERSION" '.status=="ok" and .version==$version' >/dev/null &&
+              check_web; then
+              echo "url=https://$HOST/" >> "$GITHUB_OUTPUT"
+              echo "Deployed $VERSION to https://$HOST/" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Check the csk-infra pin-dev run and Portainer logs"
+          exit 1
+
+  confirm:
+    needs: [authorize, deploy]
+    if: github.event_name == 'issue_comment' && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Link the verified preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          PREVIEW: ${{ needs.deploy.outputs.url }}
+          SHA: ${{ needs.authorize.outputs.sha }}
+        run: |
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh api --silent "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            -f body="✅ [Shared dev]($PREVIEW) is ready for ${SHA:0:8}. [Deployment run]($run)"
