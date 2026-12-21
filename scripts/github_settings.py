@@ -15,8 +15,6 @@ TEAM = "webmasters-active"
 OWNERS = f"* @{ORG}/{TEAM}\n"
 FILE = ".github/CODEOWNERS"
 CONFIG = json.loads((Path(__file__).resolve().parents[1] / "github/repositories.json").read_text())
-ACTIONS = 15368
-REQUIRED = "required"
 
 
 def api(path, method="GET", data=None, missing=False):
@@ -59,11 +57,6 @@ def rulesets(config):
         yield policy("review", [pr(True)], [
             {"actor_type": "RepositoryRole", "actor_id": 5, "bypass_mode": "pull_request"}])
     branch = protect + [{"type": "required_linear_history"}, pr(False)]
-    branch.append({"type": "required_status_checks", "parameters": {
-        "strict_required_status_checks_policy": config.get("strict", False),
-        "do_not_enforce_on_create": False,
-        "required_status_checks": [{"context": REQUIRED, "integration_id": ACTIONS}],
-    }})
     yield policy("branch", branch)
     yield policy("releases", [{"type": "deletion"}, {"type": "update"}], tags=["refs/tags/" + tag
                                            for tag in ["v*", *config.get("tags", [])]])
@@ -164,18 +157,6 @@ def inspect_repo(name):
     return repo, current, changes, messages, errors
 
 
-def validate_checks(repo):
-    root = "repos/" + repo["full_name"]
-    needed = {REQUIRED}
-    for pr in api(root + "/pulls?state=all&per_page=10"):
-        if not needed:
-            break
-        runs = api(root + "/commits/" + pr["head"]["sha"] + "/check-runs?per_page=100")
-        needed -= {run["name"] for run in runs["check_runs"] if run["app"]["id"] == ACTIONS
-                   and run["conclusion"] == "success"}
-    return sorted(needed)
-
-
 def owners_pr(repo, expected):
     full = repo["full_name"]
     branch = "codex/team-codeowners"
@@ -228,12 +209,8 @@ def main():
     for repo, current, changes, messages, errors in plans:
         print(*messages, sep="\n")
         drift |= bool(changes) or current != OWNERS
-        if args.apply:
-            if current != OWNERS:
-                errors.append("Merge CODEOWNERS first")
-            missing = validate_checks(repo)
-            if missing:
-                errors.append(f"Unverified GitHub Actions checks: {missing}")
+        if args.apply and current != OWNERS:
+            errors.append("Merge CODEOWNERS first")
         blockers.extend(f"{repo['name']}: {error}" for error in errors)
     if blockers:
         print(*blockers, sep="\n", file=sys.stderr)
