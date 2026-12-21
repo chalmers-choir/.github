@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
+import { announcementPreview } from "./announcement";
 
 process.chdir("source");
 const run = (cmd: string, ...args: string[]) =>
@@ -254,9 +255,8 @@ function plan() {
 		target +
 		"\n\n" +
 		notes +
-		(announcement
-			? "\n\n### Localized announcement\n\n    " +
-				announcement.replaceAll("\n", "\n    ")
+		(pr && announcement
+			? announcementPreview(announcement, read(sha, config))
 			: "");
 	if (validationFailure) throw validationFailure;
 	if (pr) {
