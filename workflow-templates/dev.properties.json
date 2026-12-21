@@ -1,0 +1,6 @@
+{
+  "name": "CSK shared dev",
+  "description": "Deploy a trusted open PR by number or with a /deploy comment.",
+  "iconName": "octicon rocket",
+  "categories": ["Deployment"]
+}
