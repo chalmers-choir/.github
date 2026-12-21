@@ -92,7 +92,7 @@ def diff(old, new):
     return list(difflib.unified_diff(lines(old), lines(new), "current", "desired", lineterm=""))
 
 
-def inspect_repo(name, public):
+def inspect_repo(name):
     config = CONFIG[name]
     full = f"{ORG}/{name}"
     root = f"repos/{full}"
@@ -100,12 +100,11 @@ def inspect_repo(name, public):
     if repo["full_name"] != full or repo["archived"] or repo["private"]:
         raise RuntimeError(f"Unexpected repository: {full}")
     messages, errors, changes = [full], [], []
-    if not public:
-        teams = api(root + "/teams?per_page=100")
-        if not repo["permissions"]["admin"] or not any(
-            t["slug"] == TEAM and t["permission"] in ("push", "maintain", "admin") for t in teams
-        ):
-            errors.append("Need repository admin and team write access")
+    teams = api(root + "/teams?per_page=100")
+    if not repo["permissions"]["admin"] or not any(
+        t["slug"] == TEAM and t["permission"] in ("push", "maintain", "admin") for t in teams
+    ):
+        errors.append("Need repository admin and team write access")
 
     file = api(root + "/contents/" + FILE, missing=True)
     current = base64.b64decode(file["content"]).decode() if file else ""
@@ -121,11 +120,6 @@ def inspect_repo(name, public):
     settings = dict(allow_merge_commit=False, allow_squash_merge=True,
                     allow_rebase_merge=config.get("rebase", True),
                     allow_auto_merge=False, delete_branch_on_merge=True)
-    if public:
-        hidden = settings.keys() - repo.keys()
-        if hidden:
-            messages.append(f"Hidden settings (check locally): {sorted(hidden)}")
-            settings = {key: value for key, value in settings.items() if key in repo}
     patch = {k: v for k, v in settings.items() if repo[k] != v}
     for key, value in patch.items():
         messages.append(f"{key}: {repo[key]} -> {value}")
@@ -149,9 +143,7 @@ def inspect_repo(name, public):
             if live["source"] != full or live["target"] != desired["target"]:
                 raise RuntimeError(f"{full}: unexpected source or target for {title}")
             if "bypass_actors" not in live:
-                if not public:
-                    errors.append(f"Cannot inspect bypass for {title}")
-                live["bypass_actors"] = desired["bypass_actors"]
+                raise RuntimeError(f"{full}: cannot inspect bypass for {title}")
             old = {key: live[key] for key in desired}
             # Keep the existing attribution policy when updating a PR rule.
             for rule in live["rules"]:
@@ -214,13 +206,13 @@ def owners_pr(repo, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    for flag in ("check", "apply", "owners-pr", "public-check"):
+    for flag in ("check", "apply", "owners-pr"):
         mode.add_argument("--" + flag, action="store_true")
     parser.add_argument("--repo", choices=CONFIG)
     args = parser.parse_args()
     names = [args.repo] if args.repo else list(CONFIG)
     blockers = []
-    if not args.public_check and api(f"orgs/{ORG}/teams/{TEAM}")["privacy"] != "closed":
+    if api(f"orgs/{ORG}/teams/{TEAM}")["privacy"] != "closed":
         blockers.append("Make webmasters-active visible before rollout")
     drift = False
     if not args.repo:
@@ -232,7 +224,7 @@ def main():
             print("Unmanaged public repositories:", sorted(extra))
             drift = True
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        plans = list(pool.map(lambda name: inspect_repo(name, args.public_check), names))
+        plans = list(pool.map(inspect_repo, names))
     for repo, current, changes, messages, errors in plans:
         print(*messages, sep="\n")
         drift |= bool(changes) or current != OWNERS
@@ -256,13 +248,13 @@ def main():
                 # GitHub can briefly serve the old state after a successful write.
                 for delay in (0, 3, 8):
                     time.sleep(delay)
-                    _, owners, pending, details, errors = inspect_repo(repo["name"], False)
+                    _, owners, pending, details, errors = inspect_repo(repo["name"])
                     if owners == OWNERS and not pending and not errors:
                         break
                 else:
                     print(*details, *errors, sep="\n", file=sys.stderr)
                     raise RuntimeError(f"{repo['name']}: drift after apply")
-    return int(drift and (args.check or args.public_check))
+    return int(drift and args.check)
 
 
 if __name__ == "__main__":
