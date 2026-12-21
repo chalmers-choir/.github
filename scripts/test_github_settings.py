@@ -15,31 +15,18 @@ class SettingsTest(unittest.TestCase):
         self.assertTrue(review["rules"][0]["parameters"]["require_code_owner_review"])
         self.assertFalse(branch["bypass_actors"] or tags["bypass_actors"])
         self.assertEqual({r["type"] for r in tags["rules"]}, {"deletion", "update"})
-        self.assertIn("required_status_checks", {r["type"] for r in branch["rules"]})
 
-    def test_single_gate_for_every_repo(self):
+    def test_shared_rules_do_not_set_ci_policy(self):
         for name, config in settings.CONFIG.items():
             with self.subTest(repo=name):
-                branch = next(r for r in settings.rulesets(config) if r["name"] == "Choir branch")
-                checks = [rule["parameters"]["required_status_checks"] for rule in branch["rules"]
-                          if rule["type"] == "required_status_checks"]
-                self.assertEqual(checks, [[{"context": "required", "integration_id": 15368}]])
-
-    def test_gate_must_have_passed_on_actions(self):
-        pr = {"head": {"sha": "abc"}}
-        for provider, conclusion in [(15368, "skipped"), (1, "success"), (15368, "success")]:
-            run = {"app": {"id": provider}, "name": "required", "conclusion": conclusion}
-            with patch.object(settings, "api", side_effect=[[pr], {"check_runs": [run]}]):
-                missing = settings.validate_checks({"full_name": "org/repo"})
-                self.assertEqual(missing, [] if provider == 15368 and conclusion == "success"
-                                 else ["required"])
+                for policy in settings.rulesets(config):
+                    self.assertNotIn("required_status_checks", {r["type"] for r in policy["rules"]})
 
     def test_infra(self):
         branch, tags = settings.rulesets(settings.CONFIG["csk-infra"])
         rules = {r["type"]: r.get("parameters") for r in branch["rules"]}
         self.assertEqual(rules["pull_request"]["allowed_merge_methods"], ["squash"])
         self.assertEqual(rules["pull_request"]["required_approving_review_count"], 0)
-        self.assertTrue(rules["required_status_checks"]["strict_required_status_checks_policy"])
 
     def test_authenticated_drift_check(self):
         name = "csk-hub"
@@ -58,9 +45,14 @@ class SettingsTest(unittest.TestCase):
         }
         for i, rule in rules.items():
             data[root + "/rulesets/" + str(i)] = dict(rule, source=full)
+        # A local CI ruleset must never be fetched for editing or counted as drift.
+        data[root + "/rulesets?per_page=100"].append({"id": 4, "name": "Repository CI"})
         branch["rules"].reverse()
         with patch.object(settings, "api", side_effect=lambda path, **kw: data[path]):
-            self.assertEqual(settings.inspect_repo(name)[2], [])
+            _, _, changes, messages, errors = settings.inspect_repo(name)
+            self.assertEqual(changes, [])
+            self.assertEqual(errors, [])
+            self.assertIn("Unmanaged: Repository CI (4)", messages)
             data[root + "/rulesets/1"]["enforcement"] = "disabled"
             self.assertEqual(len(settings.inspect_repo(name)[2]), 1)
 
@@ -68,11 +60,10 @@ class SettingsTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "cannot inspect bypass"):
                 settings.inspect_repo(name)
 
-    def run_mode(self, mode, privacy="closed", owners=settings.OWNERS, missing=None):
+    def run_mode(self, mode, privacy="closed", owners=settings.OWNERS):
         plan = ({"name": "csk-hub"}, owners, [("rules", "PUT", {})], [], [])
         with (patch("sys.argv", ["settings", "--repo", "csk-hub", *mode]),
               patch.object(settings, "inspect_repo", return_value=plan),
-              patch.object(settings, "validate_checks", return_value=missing or []),
               patch.object(settings, "api", return_value={"privacy": privacy}) as api,
               patch.object(settings, "owners_pr") as create,
               contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
@@ -87,7 +78,6 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(self.run_mode(["--owners-pr"], "secret", ""), 2)
         self.assertEqual(self.run_mode(["--apply"], "secret"), 2)
         self.assertEqual(self.run_mode(["--apply"], owners=""), 2)
-        self.assertEqual(self.run_mode(["--apply"], missing=["typo"]), 2)
 
 
 if __name__ == "__main__":

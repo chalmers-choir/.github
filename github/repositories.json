@@ -6,5 +6,5 @@
   "utantill": {"adopt": 29973792},
   "csk-shared": {"tags": ["maintenance-v*", "release-notes/v*"]},
   ".github": {},
-  "csk-infra": {"adopt": 29869751, "strict": true, "review": false, "rebase": false}
+  "csk-infra": {"adopt": 29869751, "review": false, "rebase": false}
 }
