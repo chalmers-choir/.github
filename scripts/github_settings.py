@@ -21,8 +21,11 @@ def api(path, method="GET", data=None, missing=False):
     cmd = ["gh", "api", "--hostname", "github.com", "--method", method, path]
     if data is not None:
         cmd += ["--input", "-"]
-    result = subprocess.run(cmd, text=True, input=json.dumps(data) if data else "",
-                            capture_output=True)
+    for _ in range(3 if method == "GET" else 1):
+        result = subprocess.run(cmd, text=True, input=json.dumps(data) if data else "",
+                                capture_output=True)
+        if not result.returncode or "timed out" not in result.stderr:
+            break
     if result.returncode:
         if missing and "(HTTP 404)" in result.stderr:
             return None
