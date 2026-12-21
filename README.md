@@ -4,6 +4,7 @@ Shared GitHub setup for the organization's repositories.
 
 | Path | What it does |
 | --- | --- |
+| [GitHub settings](github/README.md) | Preview and manage repository protections, ownership and merge settings |
 | [Release guide](docs/releasing.md) | Version changes, previews, publishing and recovery |
 | [Application workflow](.github/workflows/app-release.yml) | GHCR, GitHub Releases and infra dispatch |
 | [Package workflow](.github/workflows/package-release.yml) | Independent npm releases and package notes |

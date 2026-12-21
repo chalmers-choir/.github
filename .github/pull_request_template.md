@@ -13,3 +13,8 @@
 **Blast Radius:** <!-- one word: what could break, e.g. "none", "auth", "media", "layout" -->
 
 <!-- Include configuration and migration details. Check the preview on release PRs. -->
+
+## Checklist
+
+- [ ] I reviewed the diff and tested the affected behavior.
+- [ ] I included screenshots for UI changes and noted any setup or migration steps.
