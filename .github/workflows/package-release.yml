@@ -16,7 +16,10 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      id-token: write
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      channel: ${{ steps.plan.outputs.channel }}
     concurrency:
       group: package-release-${{ github.event.pull_request.number || 'publish' }}-${{ inputs.package }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -25,7 +28,7 @@ jobs:
         with:
           path: source
           fetch-depth: 0
-          persist-credentials: ${{ github.event_name == 'push' }}
+          persist-credentials: false
       - uses: actions/checkout@v6
         with:
           repository: chalmers-choir/.github
@@ -41,22 +44,61 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PACKAGE: ${{ inputs.package }}
         run: bun automation/scripts/plan.ts
-      - uses: actions/setup-node@v6
+      - uses: actions/upload-artifact@v4
         if: steps.plan.outputs.tag
         with:
+          name: notes-${{ inputs.package }}
+          path: notes.md
+          overwrite: true
+          if-no-files-found: error
+
+  publish:
+    needs: release
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    concurrency:
+      group: npm-publish-${{ inputs.package }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: chalmers-choir/.github
+          ref: ${{ inputs.shared-ref }}
+          path: automation
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/download-artifact@v4
+        with:
+          name: notes-${{ inputs.package }}
+      - uses: actions/setup-node@v6
+        with:
           node-version: 24
+          package-manager-cache: false
+      - name: Check GitHub OIDC and npm support
+        run: |
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_URL"
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_TOKEN"
+          bun -e 'if (!Bun.semver.satisfies(process.argv[1], ">=11.5.1")) throw Error("Upgrade npm for trusted publishing")' "$(npm --version)"
       - name: Publish or verify npm archive
-        if: steps.plan.outputs.tag
         working-directory: source/packages/${{ inputs.package }}
         env:
           PACKAGE: ${{ inputs.package }}
-          VERSION: ${{ steps.plan.outputs.version }}
-          CHANNEL: ${{ steps.plan.outputs.channel }}
+          VERSION: ${{ needs.release.outputs.version }}
+          CHANNEL: ${{ needs.release.outputs.channel }}
         run: bun ../../../automation/scripts/npm.ts
       - name: Publish package notes
-        if: steps.plan.outputs.tag
         working-directory: source
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.plan.outputs.tag }}
+          TAG: ${{ needs.release.outputs.tag }}
         run: ../automation/scripts/finish.sh
