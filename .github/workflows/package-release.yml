@@ -1,0 +1,62 @@
+name: package release
+on:
+  workflow_call:
+    inputs:
+      shared-ref:
+        type: string
+        required: true
+      package:
+        type: string
+        required: true
+
+jobs:
+  release:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    concurrency:
+      group: package-release-${{ github.event.pull_request.number || 'publish' }}-${{ inputs.package }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          fetch-depth: 0
+          persist-credentials: ${{ github.event_name == 'push' }}
+      - uses: actions/checkout@v6
+        with:
+          repository: chalmers-choir/.github
+          ref: ${{ inputs.shared-ref }}
+          path: automation
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Validate, preview or tag
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ inputs.package }}
+        run: bun automation/scripts/plan.ts
+      - uses: actions/setup-node@v6
+        if: steps.plan.outputs.tag
+        with:
+          node-version: 24
+      - name: Publish or verify npm archive
+        if: steps.plan.outputs.tag
+        working-directory: source/packages/${{ inputs.package }}
+        env:
+          PACKAGE: ${{ inputs.package }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          CHANNEL: ${{ steps.plan.outputs.channel }}
+        run: bun ../../../automation/scripts/npm.ts
+      - name: Publish package notes
+        if: steps.plan.outputs.tag
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: ../automation/scripts/finish.sh
