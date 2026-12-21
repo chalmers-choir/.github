@@ -117,7 +117,7 @@ def inspect_repo(name, public):
 
     settings = dict(allow_merge_commit=False, allow_squash_merge=True,
                     allow_rebase_merge=config.get("rebase", True),
-                    allow_auto_merge=True, delete_branch_on_merge=True)
+                    allow_auto_merge=False, delete_branch_on_merge=True)
     if public:
         hidden = settings.keys() - repo.keys()
         if hidden:

@@ -2,7 +2,7 @@
 
 Use [CSK Hub](https://github.com/chalmers-choir/csk-hub) as the baseline for active public repositories. Review policy changes here. Merging this change does not apply settings.
 
-- Protect the default branch from deletion and force pushes. Require linear history, PRs, resolved conversations and GitHub Actions checks. Allow squash and rebase, delete merged branches and enable auto-merge. Keep existing squash message preferences.
+- Protect the default branch from deletion and force pushes. Require linear history, PRs, resolved conversations and GitHub Actions checks. Allow squash and rebase, delete merged branches and leave auto-merge off. Keep existing squash message preferences.
 - Require one approval including code owner review and dismiss stale approvals. Only repository admins can bypass this review ruleset through a PR. The branch and tag rules have no bypass.
 - Replace Hub's two individual owners with `* @chalmers-choir/webmasters-active` and add the same file elsewhere. Keep Hub's local PR template. Other repos inherit the shared template unless they override it.
 - Preserve strict stacks checks and squash-only merging on csk-infra. Defer review requirements for **all** infra PRs, including production changes, until staging automation can satisfy them independently.
