@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 flags=()
-[[ "$TAG" != *-* ]] || flags+=(--prerelease)
+[[ "${TAG##*/}" != *-* ]] || flags+=(--prerelease)
 if gh release view "$TAG" --json body -q .body > ../existing; then
   if [[ -f ../images ]]; then
     while read -r image; do grep -Fq "$image" ../existing; done < ../images
