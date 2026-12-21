@@ -10,6 +10,19 @@ SCRIPTS = Path(__file__).resolve().parent
 
 
 class Publishing(unittest.TestCase):
+    def test_package_name_is_not_a_prerelease_suffix(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / 'source').mkdir()
+            gh = root / 'gh'
+            gh.write_text('#!/bin/sh\n[ "$2" = create ] || exit 1\necho "$@"\n')
+            gh.chmod(0o755)
+            for version in ('0.1.0', '0.2.0-beta.1'):
+                tag = 'release-notes/v' + version
+                args = subprocess.check_output([SCRIPTS / 'finish.sh'], cwd=root / 'source',
+                    env=dict(os.environ, PATH=work + ':' + os.environ['PATH'], TAG=tag), text=True)
+                self.assertEqual('--prerelease' in args.split(), '-' in version)
+
     def test_stable_and_candidate_recovery(self):
         for version in ('0.6.0', '0.7.0-rc.1'):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as work:
