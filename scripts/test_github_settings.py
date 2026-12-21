@@ -41,14 +41,17 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(rules["pull_request"]["required_approving_review_count"], 0)
         self.assertTrue(rules["required_status_checks"]["strict_required_status_checks_policy"])
 
-    def test_second_pass_and_public_visibility(self):
+    def test_authenticated_drift_check(self):
         name = "csk-hub"
         full = settings.ORG + "/" + name
         review, branch, tags = settings.rulesets(settings.CONFIG[name])
         rules = {1: review, 20584712: branch, 3: tags}
         root = "repos/" + full
         data = {
-            root: dict(full_name=full, archived=False, private=False),
+            root: dict(full_name=full, archived=False, private=False, permissions={"admin": True},
+                       allow_merge_commit=False, allow_squash_merge=True, allow_rebase_merge=True,
+                       allow_auto_merge=False, delete_branch_on_merge=True),
+            root + "/teams?per_page=100": [{"slug": settings.TEAM, "permission": "admin"}],
             root + "/contents/" + settings.FILE: {
                 "content": settings.base64.b64encode(settings.OWNERS.encode()).decode()},
             root + "/rulesets?per_page=100": [dict(id=i, name=r["name"]) for i, r in rules.items()],
@@ -57,9 +60,13 @@ class SettingsTest(unittest.TestCase):
             data[root + "/rulesets/" + str(i)] = dict(rule, source=full)
         branch["rules"].reverse()
         with patch.object(settings, "api", side_effect=lambda path, **kw: data[path]):
-            self.assertEqual(settings.inspect_repo(name, True)[2], [])
+            self.assertEqual(settings.inspect_repo(name)[2], [])
             data[root + "/rulesets/1"]["enforcement"] = "disabled"
-            self.assertEqual(len(settings.inspect_repo(name, True)[2]), 1)
+            self.assertEqual(len(settings.inspect_repo(name)[2]), 1)
+
+            del data[root + "/rulesets/1"]["bypass_actors"]
+            with self.assertRaisesRegex(RuntimeError, "cannot inspect bypass"):
+                settings.inspect_repo(name)
 
     def run_mode(self, mode, privacy="closed", owners=settings.OWNERS, missing=None):
         plan = ({"name": "csk-hub"}, owners, [("rules", "PUT", {})], [], [])

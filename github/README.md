@@ -14,6 +14,12 @@ Each repository owns one PR job named `required`. Adjust its `needs` in the same
 
 Use `always()` to evaluate the results even after a failure. The final step accepts only successful dependencies. A skipped or cancelled prerequisite must block the merge. See [the shared repository workflow](../.github/workflows/test-release.yml) for an example. Infrastructure promotion also waits for this exact name.
 
+## Manual checks
+
+Run `python3 scripts/github_settings.py --check` from an authenticated checkout when adding a repository, changing policy, investigating drift or handing over to new webmasters. Checks run only on demand. The command prints differences and exits with 0 for a match or 1 for drift. Resolve any access or API errors before relying on the report.
+
+Review the preview before using `--apply` to restore managed settings. Run `--check` again to verify the result. Add unlisted repositories to `github/repositories.json` before managing them.
+
 ## Rollout
 
 Use Python 3.10+, git and an authenticated GitHub CLI with repository admin access from a trusted checkout. Review the diff and get maintainer approval before any writes.
@@ -29,5 +35,3 @@ python3 scripts/github_settings.py --check --repo csk-hub
 ```
 
 Omit --repo for the full inventory. Writes require a visible team with write access. Apply also requires merged ownership files and a successful GitHub Actions `required` run on a recent PR head. The script adopts only the listed legacy IDs and manages rulesets named Choir branch, Choir review and Choir releases. Review their entire contents before adoption. Other rulesets are reported and left alone. Apply is sequential and can partially succeed. Preview again after a failure and rerun. Revert policy changes in Git and reapply to restore managed settings. Removed rulesets require manual cleanup.
-
-The scheduled public check detects visible settings drift and unlisted active public repositories. GitHub can hide merge settings and bypass lists from readers. Run an authenticated check locally to audit those and team access. Review failed workflow runs. Never give the scheduled workflow an admin token.
