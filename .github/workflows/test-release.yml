@@ -15,7 +15,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      - run: bun test scripts/plan.test.ts
+      - run: bun test scripts/plan.test.ts scripts/npm.test.ts
       - run: python3 scripts/test_publish.py
       - run: python3 scripts/test_dev.py
       - run: shellcheck scripts/*.sh
