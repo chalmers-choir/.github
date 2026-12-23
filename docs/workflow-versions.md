@@ -36,10 +36,15 @@ reach the callers. Documentation changes need no tag.
 | New optional behaviour | Minor |
 | A fix | Patch |
 
-1. Merge the change to `main` and wait for its checks.
-2. Create a GitHub Release with the new tag on that commit. Say what callers must change, if anything.
+1. Raise the version in `VERSION`, in the pull request with the change or in one of its own. A comment
+   on the pull request previews the release.
+2. Merge it. When the checks have passed on `main`, the *Release* workflow creates the tag and the
+   GitHub Release on that commit. If callers must change something, edit the release to say what.
 3. Update one application first, open a pull request there and check that its release preview works.
    Then update the others.
+
+If the *Release* workflow fails, fix the cause and rerun it. It accepts a tag it has already created on
+the same commit.
 
 Release tags can't be moved or deleted. Fix a bad release with a new one. To go back, restore the
 previous SHA in the caller.
