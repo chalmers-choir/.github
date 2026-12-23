@@ -1,15 +1,25 @@
-# Releasing CSK software
+# Releasing
 
-Ordinary changes need a clear PR title and description. GitHub Releases preserve
-technical history. Keep migration and configuration instructions in the PR.
+A release starts when a pull request that raises a version is merged. Nobody creates tags or GitHub
+Releases by hand. Other pull requests don't touch the version, and collect until the next release.
 
-* [Release an application](releasing-applications.md) by changing VERSION.
-* [Release a package](releasing-packages.md) by changing its manifest version.
-* [Version and tag rules](versioning.md) and [application contract](application-contract.md).
-* [Deployment and recovery](https://github.com/chalmers-choir/csk-infra/blob/main/docs/releases.md).
+- [Release an application](releasing-applications.md)
+- [Release a package](releasing-packages.md)
+- [Release recovery](release-recovery.md), when something fails
+- [Versions and tags](versioning.md), to choose the number
+- [Release setup](release-setup.md), once for each new application or package
 
-Review the preview and required tests, then merge. The default-branch run validates
-the merged tree again. Wait for one release to finish before merging another.
-Use a fresh PR if the version is already taken. A branch ruleset should require
-up-to-date PRs, prevent direct pushes, and require checks. Fork PR tokens cannot
-post previews. Prepare release PRs in the same repository.
+The shared workflows are released in their own way, described in [Workflow versions](workflow-versions.md).
+
+## What happens
+
+| When | Application | Package |
+| --- | --- | --- |
+| The pull request is open | A comment previews the version, the changes and where it will be deployed | A comment previews the version, the changes and the npm channel |
+| It is merged | The checks run again on the merged commit | The same |
+| They pass | The commit is tagged, and images are published to GHCR with a GitHub Release | The commit is tagged, and the package is published to npm with a GitHub Release |
+| Afterwards | csk-infra [deploys it](https://github.com/chalmers-choir/csk-infra/blob/main/docs/releases.md) | Renovate opens a pull request in each application that uses it |
+
+The GitHub Release lists the pull requests or commits since the previous one. This is why ordinary pull
+requests need a clear title, and why migration and configuration instructions belong in their
+descriptions.

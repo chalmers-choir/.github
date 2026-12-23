@@ -1,24 +1,34 @@
-# Application releases
+# Release an application
 
-Set up [CI](continuous-integration.md) first, because the release runs it on the merged commit.
-Copy [the starter](../workflow-templates/release.yml), replacing the image names,
-Dockerfile paths, migration directory, branch and [workflow version](workflow-versions.md).
-Configure CSK_INFRA_TOKEN for Actions write on csk-infra only. Customize .github/release.yml categories and label administrative
-PRs release-only. Bootstrap VERSION at the last existing tag without republishing.
+For publishing a new version of an application that is already
+[set up for releases](release-setup.md#an-application).
 
-Bump VERSION. To opt into announcements add release-notes.config.json and follow
-[the CLI contract](https://github.com/chalmers-choir/csk-shared/tree/main/packages/release-notes).
-Review the localized copy, generated PR list and deployment targets. Stable notes
-compare with the last stable release, candidates with the preceding release.
-Merge publishes the exact commit, images and release, then explicitly dispatches
-infra. No release event listener or manual tag is needed.
+## Before you start
 
-## Recovery
+- You can push a branch to the application's repository. Pull requests from forks get no preview.
+- The previous release has finished. Release one version at a time.
+- If the release needs new or changed environment variables, read how to
+  [change a variable](https://github.com/chalmers-choir/csk-infra/blob/main/docs/environment.md#adding-changing-or-removing-a-variable)
+  first.
 
-Rerun the original push job on the same SHA. It accepts its own tag and identical
-version and SHA image digests. An incomplete pair requires verifying build provenance
-and restoring only the missing alias from the verified digest before retrying.
-Never replace a published alias. Conflicting artifacts require a new version.
-A failed build cannot dispatch. For a failed dispatch check CSK_INFRA_TOKEN and
-rerun. For later failures retry the infra run after following its deployment policy.
-A retry cannot move staging backwards.
+## Steps
+
+1. **Raise the version.** On a new branch, change `VERSION` to the
+   [next version](versioning.md), such as `0.8.0`. Use `0.8.0-rc.1` to try it on staging only.
+2. **Tell the users.** Add `releases/v0.8.0.json` with the news in each of the application's languages.
+   The [release-notes package](https://github.com/chalmers-choir/csk-shared/tree/main/packages/release-notes#quick-start)
+   describes the format. If users won't notice anything, add the label `skip-whats-new` instead.
+3. **Open a pull request.** If it contains nothing but the release, add the label `release-only`, which
+   leaves it out of the list of changes. Create the label if the repository doesn't have it.
+4. **Read the preview.** The *Release* workflow comments with the version, the changes and the
+   deployment targets. Check that the list is what you expect to release.
+5. **Merge** when the checks have passed and the pull request is approved.
+6. **Follow the *Release* run** on the default branch. When it is done, the version is under *Releases*
+   in the repository.
+7. **Follow the deployment** in
+   [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/releases.md). Staging comes
+   first. A release with migrations or changed variables waits there for a manual merge, and production
+   may need one too.
+
+If something fails, go to [Release recovery](release-recovery.md). To undo a deployed release,
+[roll back in csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/releases.md#roll-back).
