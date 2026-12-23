@@ -46,7 +46,7 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun automation/scripts/plan.ts
+        run: bun automation/scripts/release/plan.ts
       - uses: docker/setup-buildx-action@v3
         if: steps.plan.outputs.tag
       - uses: docker/login-action@v3
@@ -62,7 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.plan.outputs.tag }}
           IMAGES: ${{ inputs.images }}
-        run: ../automation/scripts/publish.sh
+        run: ../automation/scripts/release/publish.sh
       - name: Dispatch verified release pins
         if: steps.plan.outputs.tag
         working-directory: source
@@ -76,4 +76,4 @@ jobs:
           NOTES="$(cat ../images)"
           export NOTES
           export RELEASE_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
-          ../automation/scripts/request-deployment.sh --app "$APP" --tag "$TAG" --migrations "$MIGRATIONS"
+          ../automation/scripts/release/request-deployment.sh --app "$APP" --tag "$TAG" --migrations "$MIGRATIONS"

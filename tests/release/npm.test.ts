@@ -46,7 +46,7 @@ esac
 					process.execPath,
 					"--preload",
 					cwd + "/registry.ts",
-					import.meta.dir + "/npm.ts",
+					import.meta.dir + "/../../scripts/release/npm.ts",
 				],
 				{
 					cwd,

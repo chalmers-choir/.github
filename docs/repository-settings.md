@@ -16,7 +16,7 @@ applied with a script, so that a change is reviewed like code. Merging a change 
 csk-infra differs. Its deployment bot merges its own pull requests, so reviews aren't required and only
 squash merging is allowed.
 
-[`repositories.json`](../github/repositories.json) lists the repositories and their exceptions:
+[`repositories.json`](../scripts/repository-management/repositories.json) lists the repositories and their exceptions:
 
 | Key | Meaning |
 | --- | --- |
@@ -26,21 +26,22 @@ squash merging is allowed.
 
 ## Changing the settings
 
-You need Python 3.10 or later, git, and the GitHub CLI signed in as an admin of the repositories.
+You need [Bun](https://bun.sh), git, and the GitHub CLI signed in as an admin of the repositories. Run the
+commands from the root of this repository, on an updated `main`.
 
-1. Change `repositories.json` for one repository, or `scripts/github_settings.py` for all of them, and
+1. Change `repositories.json` for one repository, or `rulesets.ts` beside it for all of them, and
    get the pull request merged.
 2. Preview. This changes nothing. Leave out `--repo` to see every repository.
 
    ```sh
-   python3 scripts/github_settings.py --repo csk-hub
+   bun run settings --repo csk-hub
    ```
 
 3. Apply what you saw, then check it:
 
    ```sh
-   python3 scripts/github_settings.py --apply --repo csk-hub
-   python3 scripts/github_settings.py --check --repo csk-hub
+   bun run settings --apply --repo csk-hub
+   bun run settings --check --repo csk-hub
    ```
 
 If applying fails halfway, some settings have changed. Preview again and rerun it. To go back, revert the
@@ -60,7 +61,7 @@ Nothing runs it automatically. Run it now and then, and when handing over to new
 3. Preview as above, then open the pull request that adds the code owners, and merge it:
 
    ```sh
-   python3 scripts/github_settings.py --owners-pr --repo <repository>
+   bun run settings --owners-pr --repo <repository>
    ```
 
 4. Apply and check the settings as above.

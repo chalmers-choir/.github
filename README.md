@@ -23,7 +23,7 @@ Less often:
 | --- | --- |
 | Start a new application | [Application contract](docs/application-contract.md), then [CI](docs/continuous-integration.md) and [release setup](docs/release-setup.md) |
 | Add a repository, or change branch protection | [Repository settings](docs/repository-settings.md) |
-| Change the shared workflows or scripts | [Release scripts](scripts/README.md), then [workflow versions](docs/workflow-versions.md) |
+| Change the shared workflows or scripts | [Scripts](scripts/README.md), then [workflow versions](docs/workflow-versions.md) |
 
 ## How it fits together
 
