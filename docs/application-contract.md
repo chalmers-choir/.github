@@ -95,8 +95,8 @@ Each result is an `info` entry with the `msg` `feature.checked` and these fields
 ## Logging
 
 Applications write logs. Infrastructure
-[collects and keeps them](https://github.com/chalmers-choir/csk-infra/issues/80). An application MUST
-log to stdout, never to files, and SHOULD use the shared logging package instead of its own.
+[collects and keeps them](https://github.com/chalmers-choir/csk-infra/blob/main/docs/observability.md).
+An application MUST log to stdout, never to files, and SHOULD use the shared logging package instead of its own.
 
 Each entry MUST be one flat JSON object on one line:
 
@@ -114,7 +114,7 @@ Each entry MUST be one flat JSON object on one line:
 | `audit` | On audit events | `true` |
 
 ```json
-{"time":"2026-12-20T10:30:00.000Z","level":"info","msg":"request","service":"csk-hub","version":"1.8.2","environment":"production","requestId":"a7f3c2","method":"GET","route":"/api/groups/:id","status":200,"durationMs":24}
+{"time":"2026-12-20T10:30:00.000Z","level":"info","msg":"request.completed","service":"csk-hub","version":"1.8.2","environment":"production","requestId":"a7f3c2","method":"GET","route":"/api/groups/:id","status":200,"durationMs":24}
 ```
 
 - **Levels.** `info` is normal events, `warn` is unexpected but handled, `error` is a failed
