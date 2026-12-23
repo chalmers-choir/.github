@@ -9,7 +9,7 @@ pull request that runs that repository's checks.
 Name the full commit SHA of a release, with its tag in a comment:
 
 ```yaml
-uses: chalmers-choir/.github/.github/workflows/app-release.yml@<commit SHA> # v2.0.0
+uses: chalmers-choir/.github/.github/workflows/app-release.yml@<commit SHA> # v2.1.0
 ```
 
 - Don't use `@main`. A mistake here would reach every repository at once.
@@ -22,7 +22,7 @@ The workflows fetch the scripts they need from the same commit, so the SHA is wr
 To find the SHA of a release:
 
 ```sh
-gh api repos/chalmers-choir/.github/commits/v2.0.0 --jq .sha
+gh api repos/chalmers-choir/.github/commits/v2.1.0 --jq .sha
 ```
 
 ## Releasing a new version
