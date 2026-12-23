@@ -3,7 +3,7 @@ const { PACKAGE, VERSION, CHANNEL } = process.env;
 const name = "@chalmers-choir/" + PACKAGE;
 // The version endpoint can become visible before the package listing on a retry.
 const url = "https://registry.npmjs.org/" + name;
-async function lookup(path: string) {
+async function lookup(path: string): Promise<any> {
 	const response = await fetch(path);
 	if (response.status === 404) return undefined;
 	if (!response.ok) throw Error("Registry unavailable: " + response.status);

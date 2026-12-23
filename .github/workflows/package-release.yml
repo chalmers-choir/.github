@@ -44,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE: ${{ inputs.package }}
-        run: bun automation/scripts/plan.ts
+        run: bun automation/scripts/release/plan.ts
       - uses: actions/upload-artifact@v4
         if: steps.plan.outputs.tag
         with:
@@ -96,10 +96,10 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           VERSION: ${{ needs.release.outputs.version }}
           CHANNEL: ${{ needs.release.outputs.channel }}
-        run: bun ../../../automation/scripts/npm.ts
+        run: bun ../../../automation/scripts/release/npm.ts
       - name: Publish package notes
         working-directory: source
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag }}
-        run: ../automation/scripts/finish.sh
+        run: ../automation/scripts/release/finish.sh

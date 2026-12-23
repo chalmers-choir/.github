@@ -45,7 +45,7 @@ You need to be a maintainer of the organization on npm, and signed in with `npm 
 
 1. **Name the package** `@chalmers-choir/<name>`, where `<name>` is its directory in `packages/`.
 2. **Protect its tags.** Add `<name>/v*` to csk-shared's `tags` in
-   [`repositories.json`](../github/repositories.json) and
+   [`repositories.json`](../scripts/repository-management/repositories.json) and
    [apply the settings](repository-settings.md#changing-the-settings).
 3. **Merge the pull request** that adds the package. The run creates the tag, and then fails to publish.
 4. **Publish the first version from the tag**, in a clean checkout of csk-shared:

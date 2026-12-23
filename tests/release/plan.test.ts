@@ -69,7 +69,7 @@ esac`,
 				{ mode: 0o755 },
 			);
 			const result = Bun.spawnSync(
-				[process.execPath, import.meta.dir + "/plan.ts"],
+				[process.execPath, import.meta.dir + "/../../scripts/release/plan.ts"],
 				{
 					cwd,
 					env: {

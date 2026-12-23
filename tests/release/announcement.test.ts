@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { announcementPreview } from "./announcement";
+import { announcementPreview } from "../../scripts/release/announcement";
 
 const config = JSON.stringify({ locales: ["sv", "en", "de"] });
 const en = {
