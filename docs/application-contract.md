@@ -72,6 +72,26 @@ to add, change or remove a variable in a deployment.
 - The image MUST define its own `HEALTHCHECK` on this endpoint, with a start period long enough for
   a normal start.
 
+## Feature checks
+
+A deployed application SHOULD check every 5 minutes whether it can use what its features need, such as
+storage, email and Hub, and log each result. The
+[health page](https://github.com/chalmers-choir/csk-infra/blob/main/docs/observability.md#dashboards) in
+Grafana shows them. `@chalmers-choir/maintenance/checks` does this.
+
+Each result is an `info` entry with the `msg` `feature.checked` and these fields:
+
+| Field | Present | Value |
+| --- | --- | --- |
+| `feature` | Always | Fixed name, such as `email`. `database` and `public-address` are the same in every application |
+| `state` | Always | `ok`, `failed`, or `off` when the feature is not configured |
+| `durationMs` | When it was checked | Whole milliseconds |
+| `reason` | When it failed | Short code, such as `timeout`. Never an error message, address or setting |
+
+- `public-address` fetches the application's own `/api/health` through `APP_ORIGIN`.
+- A check MUST NOT change anything, send a message or create a payment.
+- A failed check MUST NOT affect `/api/health`.
+
 ## Logging
 
 Applications write logs. Infrastructure
