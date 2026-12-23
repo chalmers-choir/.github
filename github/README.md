@@ -12,7 +12,7 @@ Use [CSK Hub](https://github.com/chalmers-choir/csk-hub) as the baseline for act
 
 Each repository manages its own status checks in **Settings → Rules → Rulesets → Repository CI**. The shared script lists this separate ruleset as unmanaged. It does not audit, create or repair it. Keep CI rules out of the three shared rulesets because applying the baseline replaces their contents.
 
-For a new repository, create an active branch ruleset targeting the default branch. Require the relevant GitHub Actions checks with no bypass. Choose jobs that run on every PR, including documentation changes. Avoid conditions that skip mandatory jobs. This repository requires `test`. Infrastructure requires `stacks` on an up-to-date branch and its deployment bot waits for that job on the PR head.
+For a new repository, create an active branch ruleset targeting the default branch. Require the relevant GitHub Actions checks with no bypass. Choose jobs that run on every PR, including documentation changes. Avoid conditions that skip mandatory jobs. Applications that use the [shared CI workflow](../docs/continuous-integration.md) require `ci / CI gate`. This repository requires `test`. Infrastructure requires `stacks` on an up-to-date branch and its deployment bot waits for that job on the PR head.
 
 When renaming a mandatory job, run the replacement alongside the old one on a PR. Verify the new check, add it to the local rule, then remove the old requirement before deleting the old job. No shared configuration edit is needed.
 

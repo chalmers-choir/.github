@@ -1,0 +1,196 @@
+name: app ci
+# Runs the commands in docs/application-contract.md. Repositories require only the "CI gate" job.
+on:
+  workflow_call:
+    inputs:
+      integration:
+        description: Run test:integration with PostgreSQL in TEST_DATABASE_URL.
+        type: boolean
+        default: false
+      e2e:
+        description: Run test:e2e with PostgreSQL in TEST_DATABASE_URL and Chromium installed.
+        type: boolean
+        default: false
+      redis:
+        description: Also start Redis for integration and e2e, in REDIS_URL.
+        type: boolean
+        default: false
+      audit:
+        description: Fail pull requests while a dependency has a known vulnerability.
+        type: boolean
+        default: false
+      playwright-directory:
+        description: The workspace that depends on Playwright.
+        type: string
+        default: .
+
+permissions:
+  contents: read
+
+# A new commit replaces the run for the previous one, but only in the same pull request.
+concurrency:
+  group: app-ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Reads the version from packageManager.
+      - &bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - &node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - &install
+        id: install
+        run: bun install --frozen-lockfile
+      # Every check runs, so one push shows everything that is wrong.
+      - run: bun run format:check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: bun run lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: bun run typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: bun run test:unit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: bun run --if-present db:check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: bun run --if-present check:generated
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - name: Check that no committed file changed
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: git diff --exit-code
+      - name: Check the workflows
+        if: ${{ !cancelled() }}
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" -w /repo
+          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *bun
+      - *node
+      - *install
+      - run: bun run build
+
+  integration:
+    name: Integration tests
+    if: inputs.integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: &test-env
+      TEST_DATABASE_URL: postgres://ci:ci-only@127.0.0.1:5432/ci
+    steps:
+      # The services start while the dependencies install.
+      - &start-services
+        name: Start PostgreSQL and Redis
+        env:
+          REDIS: ${{ inputs.redis }}
+        run: |
+          docker run --rm -d --name ci-postgres -p 127.0.0.1:5432:5432 \
+            --tmpfs /var/lib/postgresql/data -e POSTGRES_USER=ci \
+            -e POSTGRES_PASSWORD=ci-only postgres:17-alpine > "$RUNNER_TEMP/postgres.log" 2>&1 &
+          if [ "$REDIS" = true ]; then
+            echo "REDIS_URL=redis://127.0.0.1:6379" >> "$GITHUB_ENV"
+            docker run --rm -d --name ci-redis -p 127.0.0.1:6379:6379 \
+              redis:7-alpine > "$RUNNER_TEMP/redis.log" 2>&1 &
+          fi
+      - *checkout
+      - *bun
+      - *node
+      - *install
+      - &wait-for-services
+        name: Wait for PostgreSQL and Redis
+        env:
+          REDIS: ${{ inputs.redis }}
+        run: |
+          # Over TCP, because the image first starts a temporary server that only has a socket.
+          ready() {
+            docker exec ci-postgres pg_isready -q -h 127.0.0.1 -U ci || return 1
+            [ "$REDIS" != true ] || docker exec ci-redis redis-cli ping > /dev/null
+          }
+          for _ in {1..120}; do
+            if ready 2> /dev/null; then exit 0; fi
+            sleep 0.5
+          done
+          cat "$RUNNER_TEMP"/*.log
+          docker logs ci-postgres
+          exit 1
+      - run: bun run test:integration
+
+  e2e:
+    name: Browser tests
+    if: inputs.e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: *test-env
+    steps:
+      - *start-services
+      - *checkout
+      - *bun
+      - *node
+      - *install
+      # The runner image already has the libraries Chromium needs.
+      - name: Install Chromium
+        working-directory: ${{ inputs.playwright-directory }}
+        run: bunx playwright install --only-shell chromium
+      - *wait-for-services
+      - run: bun run test:e2e
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: browser-test-results
+          path: |
+            **/test-results/
+            !**/node_modules/**
+          retention-days: 7
+
+  # Only in pull requests: a vulnerability found overnight must not stop a release that already passed.
+  audit:
+    name: Dependency audit
+    if: inputs.audit && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *bun
+      - run: bun audit
+
+  # GitHub counts a skipped job as passed, so check that everything the inputs ask for really ran.
+  gate:
+    name: CI gate
+    if: always()
+    needs: [checks, build, integration, e2e, audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+          REQUIRED: >-
+            checks build
+            ${{ inputs.integration && 'integration' || '' }}
+            ${{ inputs.e2e && 'e2e' || '' }}
+            ${{ inputs.audit && github.event_name == 'pull_request' && 'audit' || '' }}
+        run: |
+          failed=0
+          for job in $REQUIRED; do
+            result=$(jq -r --arg job "$job" '.[$job].result' <<< "$RESULTS")
+            echo "$job: $result"
+            [ "$result" = success ] || failed=1
+          done
+          exit "$failed"

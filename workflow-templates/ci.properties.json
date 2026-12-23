@@ -1,0 +1,6 @@
+{
+  "name": "CSK application CI",
+  "description": "Run the shared checks, build and tests on every pull request.",
+  "iconName": "octicon checklist",
+  "categories": ["Continuous integration"]
+}
