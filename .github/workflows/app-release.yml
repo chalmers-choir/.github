@@ -77,3 +77,13 @@ jobs:
           export NOTES
           export RELEASE_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
           ../automation/scripts/release/request-deployment.sh --app "$APP" --tag "$TAG" --migrations "$MIGRATIONS"
+      # A stable release continues to shared dev after production. A prerelease stops at staging.
+      - name: Tell the pull request on shared dev that it will be replaced
+        if: steps.plan.outputs.tag && !contains(steps.plan.outputs.tag, '-')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          APP: ${{ github.event.repository.name }}
+          RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ steps.plan.outputs.tag }}
+        run: bun automation/scripts/release/replaced-preview.ts
