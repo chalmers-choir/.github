@@ -159,9 +159,9 @@ These MUST have these names if the application has something for them to do:
 
 - `packageManager` in the root `package.json` MUST name the exact Bun version.
 - Checks MUST exit with an error when they fail, and MUST NOT change committed files.
-- Tests that need PostgreSQL MUST read its address from `TEST_DATABASE_URL`, which names a local
-  server and a role that may create databases. They create their own database there and never
-  touch the one in `DATABASE_URL`.
+- Tests that need PostgreSQL MUST either start a disposable server or read its address from
+  `TEST_DATABASE_URL`, which names a local server and a role that may create databases. They create
+  their own database there and never touch the one in `DATABASE_URL`.
 - Tests MUST fail, not skip, when a service they need is missing.
 - `test:e2e` MUST build and start what it tests, and leave Playwright's traces in a `test-results`
   directory.
