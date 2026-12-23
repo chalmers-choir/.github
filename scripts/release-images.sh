@@ -7,7 +7,7 @@
 #
 # Each image is built once for linux/amd64 from a clean worktree of the tag and pushed as
 # ghcr.io/<owner>/<name>, tagged with the version (v1.2.3 → 1.2.3) and sha-<commit>, never a moving
-# tag. It prints one line per image, <name> <reference with digest>, which draft-release.sh takes.
+# tag. It prints one line per image, <name> <reference with digest>, for the release notes.
 # Every build also gets APP_VERSION=<version> (1.2.3), so an image can report what it serves (each
 # app's /api/health does, which the post-deploy check in csk-infra waits for).
 #
