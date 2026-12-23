@@ -16,6 +16,7 @@ Shared GitHub setup for the organization's repositories.
 | [Package workflow](.github/workflows/package-release.yml) | Independent npm releases and package notes |
 | `.github/workflows/deploy-dev.yml` | Reusable PR builds, shared dev dispatch, health checks and comment feedback |
 | `scripts/` | What the release workflows run, also runnable from a laptop when Actions can't ([scripts/README.md](scripts/README.md)) |
+| [`renovate-preset.json`](renovate-preset.json) | Renovate settings for the applications: updates of our own packages ([package releases](docs/releasing-packages.md#updates-in-the-applications)) |
 | `workflow-templates/` | Starter workflows that call the workflows above (Actions → New workflow) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `SECURITY.md` | Defaults for every repository in the organization without its own |
 | `profile/README.md` | The organization's profile page |
