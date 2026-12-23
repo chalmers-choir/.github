@@ -89,7 +89,7 @@ function plan() {
 			announcement = execFileSync(
 				"bunx",
 				[
-					"@chalmers-choir/release-notes@0.1.1",
+					"@chalmers-choir/release-notes@0.2.0",
 					"validate",
 					base,
 					sha,
