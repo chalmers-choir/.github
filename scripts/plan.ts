@@ -249,8 +249,10 @@ function plan() {
 	}
 	const target = pkg
 		? "Publish to npm (" + channel + ") and GitHub Releases."
-		: "Publish GHCR images and GitHub Release, verify staging" +
-			(pre ? " only." : ", then promote to production if checks pass.");
+		: process.env.TAG_ONLY
+			? "Create the tag and GitHub Release."
+			: "Publish GHCR images and GitHub Release, verify staging" +
+				(pre ? " only." : ", then promote to production if checks pass.");
 	preview +=
 		target +
 		"\n\n" +

@@ -3,15 +3,19 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 
-for (const [version, expected] of [
+for (const [version, expected, bootstrap] of [
 	["0.7.0", "latest"],
 	["0.7.0-rc.1", "rc"],
 	["0.6.0", ""],
 	["v0.7.0", null],
 	["0.7.0-rc.01", null],
 	["0.5.0", null],
-] as const) {
-	test("merged " + version, () => {
+	// VERSION is new, and v0.6.0 was released by hand.
+	["0.6.0", "", true],
+	["0.7.0", "latest", true],
+	["0.5.0", null, true],
+] as [string, string | null, boolean?][]) {
+	test((bootstrap ? "added " : "merged ") + version, () => {
 		const cwd = mkdtempSync(tmpdir() + "/plan-");
 		try {
 			mkdirSync(cwd + "/source");
@@ -34,7 +38,19 @@ for (const [version, expected] of [
 					v,
 				);
 			};
-			commit("0.6.0");
+			if (bootstrap) {
+				git(
+					"-c",
+					"user.email=test@example.org",
+					"-c",
+					"user.name=test",
+					"commit",
+					"--allow-empty",
+					"-qm",
+					"before",
+				);
+				git("tag", "v0.6.0");
+			} else commit("0.6.0");
 			const before = git("rev-parse", "HEAD");
 			commit(version);
 			writeFileSync(

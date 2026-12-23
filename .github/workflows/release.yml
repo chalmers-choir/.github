@@ -1,0 +1,49 @@
+name: Release
+# Releases the shared workflows when VERSION changes. See docs/workflow-versions.md.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/test-release.yml
+
+  release:
+    needs: test
+    # The checks are skipped here on pull requests, where they run on their own.
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.test.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: release-${{ github.event.pull_request.number || 'publish' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Validate, preview or tag
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_ONLY: true
+        run: bun source/scripts/plan.ts
+      - name: Create the GitHub Release
+        if: steps.plan.outputs.tag
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: scripts/finish.sh
