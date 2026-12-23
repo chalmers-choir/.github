@@ -1,22 +1,181 @@
-# Runtime contract
+# Application contract
 
-Build once on linux/amd64 with APP_VERSION, keep the value inside the artifact
-and report it as version from GET /api/health. Return status ok and HTTP 200 only
-when the database responds. Serve build-version.txt for separately deployed SPAs.
-Check both surfaces during rollouts. Select announcements by the loaded bundle's
-version. When environment is unavailable hide candidates.
+What every deployed CSK application must do, so that one set of workflows, deployment scripts and
+operating instructions works for all of them. It covers how an application behaves, not which
+framework it uses. [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/README.md)
+relies on it to deploy and check applications, and
+[csk-shared](https://github.com/chalmers-choir/csk-shared) has packages that implement parts of it.
 
-Compose assigns ENVIRONMENT at runtime (development, test, preview, staging or
-production). Keep production safeguards in staging and use NODE_ENV=production
-for both. Return only safe configuration to browsers. Migrations run from the
-same digest via bun run db:migrate before the application starts.
+**MUST** is required. **SHOULD** is expected unless the application documents why it differs.
+**MAY** is optional.
 
-Log to stdout and stderr, never to files. Logs should be one JSON object per line with
-at least time, level and msg. Existing plain-text logs are fine until an app adopts
-structured logging. Never log passwords, tokens, cookies, presigned URLs or personal data.
-Collection and retention belong to
-[csk-infra](https://github.com/chalmers-choir/csk-infra/issues/80), not the app.
+## Build and version
 
-An API used by other apps must publish an OpenAPI document. For an app's own frontend,
-OpenAPI and a generated client are optional. Shared TypeScript types are enough if the
-compiler checks both sides and the API validates its input.
+- An application MUST build once, for linux/amd64, and run the same image in every environment.
+- `APP_VERSION` is a build argument. The image MUST keep the value and report it even if the
+  environment sets another, so a deployment can be checked against what is really running.
+- A separately deployed web frontend MUST serve its own version as `/build-version.txt`. The API and
+  the web image can be on different versions during a rollout.
+- Release announcements MUST be chosen by the version of the bundle the browser has loaded, and
+  prereleases hidden when the environment is unknown.
+
+## Configuration
+
+Applications read configuration from environment variables. When an application has one of these
+settings, it MUST use this name:
+
+| Variable | Meaning |
+| --- | --- |
+| `ENVIRONMENT` | `development`, `test`, `preview`, `staging` or `production`. Set by Compose |
+| `APP_ORIGIN` | Public origin, such as `https://bookie.chalmerssangkor.se`, without a trailing slash |
+| `PORT` | Port the server listens on |
+| `LOG_LEVEL` | Lowest level to log, see [Logging](#logging) |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `REDIS_URL` | Redis connection string |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | File storage |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Sign-in through Hub |
+| `EMAIL_MODE` | `smtp` sends email, `log` only logs that it would have. Defaults to `log` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Outgoing email |
+| `TRUSTED_PROXIES` | Networks whose forwarded client address is believed |
+
+- Other variables SHOULD be named after what they configure, without the application's name.
+- `NODE_ENV` MUST be `production` in both staging and production. Use `ENVIRONMENT` to tell them
+  apart, and keep production's safeguards on in staging.
+- Configuration MUST be validated at startup. Treat an empty value as unset, since Compose passes
+  unset variables that way. An error names the variable and never prints its value.
+- An application SHOULD refuse to start on an invalid value or a half-configured feature, such as
+  a client ID without its secret. A feature that is not configured at all is off.
+- A missing variable MUST NOT fall back to a production address or credential. Otherwise a
+  mistake in staging reaches real data.
+- Every variable MUST be listed in the root `.env.example`.
+- Secrets MUST NOT be committed, built into an image or sent to a browser.
+
+[csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/environment.md) describes how
+to add, change or remove a variable in a deployment.
+
+## Health
+
+`GET /api/health` tells the deployment check which version is running and whether it works.
+
+| | Database answers | Database does not answer |
+| --- | --- | --- |
+| Status | 200 | 503 |
+| `status` | `ok` | `unavailable` |
+| `version` | `APP_VERSION` | `APP_VERSION` |
+| `environment` | `ENVIRONMENT` | `ENVIRONMENT` |
+
+- The response MUST be JSON with these fields, sent with `Cache-Control: no-store`, and available
+  without signing in. It MUST NOT explain a failure. Log the reason instead.
+- It MUST query the database, and SHOULD answer within 3 seconds even when the database hangs.
+- It SHOULD NOT depend on Hub, email or another application. Their outage does not mean this one
+  needs a rollback.
+- The image MUST define its own `HEALTHCHECK` on this endpoint, with a start period long enough for
+  a normal start.
+
+## Logging
+
+Applications write logs. Infrastructure
+[collects and keeps them](https://github.com/chalmers-choir/csk-infra/issues/80). An application MUST
+log to stdout, never to files, and SHOULD use the shared logging package instead of its own.
+
+Each entry MUST be one flat JSON object on one line:
+
+| Field | Present | Value |
+| --- | --- | --- |
+| `time` | Always | ISO 8601 in UTC |
+| `level` | Always | `trace`, `debug`, `info`, `warn`, `error` or `fatal`, as a word |
+| `msg` | Always | Constant text, such as `auth.signed_in`. Values go in fields of their own |
+| `service` | Always | Repository name, such as `csk-hub` |
+| `version` | Always | `APP_VERSION` |
+| `environment` | When set | `ENVIRONMENT` |
+| `requestId` | While handling a request | The request's ID |
+| `durationMs` | When something is timed | Whole milliseconds |
+| `err` | On errors | `type`, `message`, `code`, `stack` and `cause` |
+| `audit` | On audit events | `true` |
+
+```json
+{"time":"2026-12-20T10:30:00.000Z","level":"info","msg":"request","service":"csk-hub","version":"1.8.2","environment":"production","requestId":"a7f3c2","method":"GET","route":"/api/groups/:id","status":200,"durationMs":24}
+```
+
+- **Levels.** `info` is normal events, `warn` is unexpected but handled, `error` is a failed
+  operation and `fatal` means the application cannot continue. `LOG_LEVEL` defaults to `debug` in
+  development and staging, and to `info` elsewhere.
+- **Audit events** record who did what, such as a sign-in, a changed permission or a refund. They are
+  `info` entries with `audit: true`, and `LOG_LEVEL` MUST NOT silence them.
+- **Requests.** Log one entry when a request finishes, with `method`, `route`, `status` and
+  `durationMs`. `route` is the registered pattern, never the URL, because URLs can carry tokens.
+  Leave out successful health checks and event streams.
+- **Request IDs.** Return the ID as `X-Request-ID`. Keep an incoming one if it matches
+  `^[A-Za-z0-9_-]{1,64}$`, otherwise make a new one. Send it along when calling another CSK
+  application, so one action can be followed through both.
+- **Private data.** Logs MUST NOT contain passwords, tokens, cookies, authorization headers,
+  presigned URLs, email contents or personal data. Log an ID instead of a name or an address.
+  Database errors MUST lose their message, also in `stack` and `cause`, because it can contain the
+  values from the query.
+
+Output from before the logger has started, such as a crash at startup, MAY be plain text on stderr.
+So MAY logs from software CSK did not write, such as Caddy and PostgreSQL.
+
+## Database migrations
+
+- `bun run db:migrate` MUST apply pending migrations from the same image as the application, then
+  exit. It exits with an error if a migration fails.
+- It MUST be safe to run again, and MUST need no configuration except `DATABASE_URL`, which then
+  names the role that owns the schema. The application itself runs with a role that cannot change it.
+
+## Running and stopping
+
+- The image MUST start the application by default, so that a deployment supplies only
+  configuration.
+- It MUST finish the requests in progress and exit on `SIGTERM`.
+- It SHOULD NOT run as root.
+- Files that must survive a deployment MUST be kept outside the container.
+
+## Commands
+
+Each repository decides how it is checked. The names are shared, so that a person or a shared
+workflow can check any application without knowing it. These MUST work from the repository root
+after `bun install --frozen-lockfile`:
+
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | Runs the application locally |
+| `bun run build` | Makes the production build |
+| `bun run format` | Formats the files |
+| `bun run format:check` | Fails if a file is not formatted |
+| `bun run lint` | Fails on lint errors and warnings |
+| `bun run typecheck` | Checks types in the whole repository |
+| `bun run test:unit` | Tests that need no other service |
+
+These MUST have these names if the application has something for them to do:
+
+| Command | What it does |
+| --- | --- |
+| `bun run test:integration` | Tests that need a database or another service |
+| `bun run test:e2e` | Browser tests of user journeys |
+| `bun run check:generated` | Fails if generated files, such as an API client, are out of date |
+| `bun run db:generate` | Creates a migration from the schema |
+| `bun run db:check` | Fails if the committed migrations are inconsistent |
+
+- Checks MUST exit with an error when they fail, and MUST NOT change committed files.
+- Tests that need PostgreSQL MUST read its address from `TEST_DATABASE_URL`, which names a local
+  server and a role that may create databases. They create their own database there and never
+  touch the one in `DATABASE_URL`.
+- Tests MUST fail, not skip, when a service they need is missing.
+
+## APIs
+
+An API used by other applications MUST publish an OpenAPI document. For an application's own frontend,
+OpenAPI and a generated client are optional. Shared TypeScript types are enough if the compiler
+checks both sides and the API validates its input.
+
+## Shared workflows
+
+Repositories MUST call the workflows in this repository by full commit SHA, as
+[Workflow versions](workflow-versions.md) describes.
+
+## Changing the contract
+
+A change here can affect every application. Agree on it in a pull request to this repository, then
+make the applications follow it, and add an automatic check last. To rename a variable, first release
+an application that accepts both names, then change csk-infra, then remove the old name.

@@ -1,0 +1,45 @@
+# Workflow versions
+
+The reusable workflows in this repository build, release and deploy every application. A caller
+chooses which version it runs, so that a change here reaches one repository at a time, through a
+pull request that runs that repository's checks.
+
+## Calling a workflow
+
+Name the full commit SHA of a release, with its tag in a comment:
+
+```yaml
+uses: chalmers-choir/.github/.github/workflows/app-release.yml@<commit SHA> # v2.0.0
+```
+
+- Don't use `@main`. A mistake here would reach every repository at once.
+- Don't use a tag alone. The SHA is what guarantees that the code is what was reviewed.
+- Keep the comment. [Renovate](https://docs.renovatebot.com/modules/manager/github-actions/) reads it
+  to find newer releases and doesn't update a bare SHA.
+
+The workflows fetch the scripts they need from the same commit, so the SHA is written in one place.
+
+To find the SHA of a release:
+
+```sh
+gh api repos/chalmers-choir/.github/commits/v2.0.0 --jq .sha
+```
+
+## Releasing a new version
+
+Tag this repository when a change to the reusable workflows, or to the scripts they run, should
+reach the callers. Documentation changes need no tag.
+
+| Change | Version |
+| --- | --- |
+| Callers must change something: an input, a secret, a permission or a required file | Major |
+| New optional behaviour | Minor |
+| A fix | Patch |
+
+1. Merge the change to `main` and wait for its checks.
+2. Create a GitHub Release with the new tag on that commit. Say what callers must change, if anything.
+3. Update one application first, open a pull request there and check that its release preview works.
+   Then update the others.
+
+Release tags can't be moved or deleted. Fix a bad release with a new one. To go back, restore the
+previous SHA in the caller.

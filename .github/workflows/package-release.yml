@@ -3,8 +3,9 @@ on:
   workflow_call:
     inputs:
       shared-ref:
+        description: Ignored. The scripts always come from the same commit as this workflow.
         type: string
-        required: true
+        required: false
       package:
         type: string
         required: true
@@ -31,8 +32,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          repository: chalmers-choir/.github
-          ref: ${{ inputs.shared-ref }}
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           path: automation
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
@@ -70,8 +71,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          repository: chalmers-choir/.github
-          ref: ${{ inputs.shared-ref }}
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           path: automation
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
