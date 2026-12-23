@@ -1,9 +1,9 @@
 # Application releases
 
+Set up [CI](continuous-integration.md) first, because the release runs it on the merged commit.
 Copy [the starter](../workflow-templates/release.yml), replacing the image names,
 Dockerfile paths, migration directory, branch and [workflow version](workflow-versions.md).
-Configure CSK_INFRA_TOKEN for Actions write on csk-infra only. Keep app tests in
-required checks. Customize .github/release.yml categories and label administrative
+Configure CSK_INFRA_TOKEN for Actions write on csk-infra only. Customize .github/release.yml categories and label administrative
 PRs release-only. Bootstrap VERSION at the last existing tag without republishing.
 
 Bump VERSION. To opt into announcements add release-notes.config.json and follow

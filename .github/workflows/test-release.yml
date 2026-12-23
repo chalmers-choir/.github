@@ -20,3 +20,7 @@ jobs:
       - run: python3 scripts/test_dev.py
       - run: python3 scripts/test_github_settings.py
       - run: shellcheck scripts/*.sh
+      - name: Check the workflows
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" -w /repo
+          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667

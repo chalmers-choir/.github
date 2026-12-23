@@ -10,6 +10,8 @@ Shared GitHub setup for the organization's repositories.
 | [Documentation conventions](docs/documentation.md) | How to write documentation, and which repository owns what |
 | [Issue tracker](docs/issue-tracker.md) | How to work with GitHub Issues, and what the triage labels mean |
 | [Workflow versions](docs/workflow-versions.md) | How to call the reusable workflows, and how to release a new version of them |
+| [Continuous integration](docs/continuous-integration.md) | How applications use the shared checks, and which check to require |
+| [Application CI workflow](.github/workflows/app-ci.yml) | Checks, build, database and browser tests for applications |
 | [Application workflow](.github/workflows/app-release.yml) | GHCR, GitHub Releases and infra dispatch |
 | [Package workflow](.github/workflows/package-release.yml) | Independent npm releases and package notes |
 | `.github/workflows/deploy-dev.yml` | Reusable PR builds, shared dev dispatch, health checks and comment feedback |

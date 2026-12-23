@@ -135,7 +135,7 @@ So MAY logs from software CSK did not write, such as Caddy and PostgreSQL.
 
 Each repository decides how it is checked. The names are shared, so that a person or a shared
 workflow can check any application without knowing it. These MUST work from the repository root
-after `bun install --frozen-lockfile`:
+after `bun install --frozen-lockfile`, without a `.env` file except for `dev`:
 
 | Command | What it does |
 | --- | --- |
@@ -157,11 +157,16 @@ These MUST have these names if the application has something for them to do:
 | `bun run db:generate` | Creates a migration from the schema |
 | `bun run db:check` | Fails if the committed migrations are inconsistent |
 
+- `packageManager` in the root `package.json` MUST name the exact Bun version.
 - Checks MUST exit with an error when they fail, and MUST NOT change committed files.
 - Tests that need PostgreSQL MUST read its address from `TEST_DATABASE_URL`, which names a local
   server and a role that may create databases. They create their own database there and never
   touch the one in `DATABASE_URL`.
 - Tests MUST fail, not skip, when a service they need is missing.
+- `test:e2e` MUST build and start what it tests, and leave Playwright's traces in a `test-results`
+  directory.
+
+The shared [CI workflow](continuous-integration.md) runs the checks on every pull request.
 
 ## APIs
 
