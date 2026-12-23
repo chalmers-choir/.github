@@ -1,7 +1,7 @@
 # Application releases
 
 Copy [the starter](../workflow-templates/release.yml), replacing the image names,
-Dockerfile paths, migration directory, branch and shared commit in both places.
+Dockerfile paths, migration directory, branch and [workflow version](workflow-versions.md).
 Configure CSK_INFRA_TOKEN for Actions write on csk-infra only. Keep app tests in
 required checks. Customize .github/release.yml categories and label administrative
 PRs release-only. Bootstrap VERSION at the last existing tag without republishing.

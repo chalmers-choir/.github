@@ -5,8 +5,11 @@ Shared GitHub setup for the organization's repositories.
 | Path | What it does |
 | --- | --- |
 | [GitHub settings](github/README.md) | Preview and manage repository protections, ownership and merge settings |
+| [Application contract](docs/application-contract.md) | What every deployed application must do: configuration, health, logging, commands |
 | [Release guide](docs/releasing.md) | Version changes, previews, publishing and recovery |
 | [Documentation conventions](docs/documentation.md) | How to write documentation, and which repository owns what |
+| [Issue tracker](docs/issue-tracker.md) | How to work with GitHub Issues, and what the triage labels mean |
+| [Workflow versions](docs/workflow-versions.md) | How to call the reusable workflows, and how to release a new version of them |
 | [Application workflow](.github/workflows/app-release.yml) | GHCR, GitHub Releases and infra dispatch |
 | [Package workflow](.github/workflows/package-release.yml) | Independent npm releases and package notes |
 | `.github/workflows/deploy-dev.yml` | Reusable PR builds, shared dev dispatch, health checks and comment feedback |
@@ -27,6 +30,5 @@ Portainer webhook secrets stay in the infrastructure repository.
 
 ## Changing automation
 
-Pin both the reusable workflow and shared-ref to the same reviewed commit.
-Existing v1 consumers can migrate independently. Test with Hub before rolling
-out to other apps. See [the release guide](docs/releasing.md).
+Callers choose which version they run. [Workflow versions](docs/workflow-versions.md) describes how to
+release a change and roll it out.

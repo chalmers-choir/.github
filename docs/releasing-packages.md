@@ -11,8 +11,7 @@ internal dependencies and common build inputs. Prefer squash merges with PR numb
 In each package's npm settings add a GitHub Actions trusted publisher.
 Use organization `chalmers-choir`, repository `csk-shared`, calling workflow
 `publish.yml`, no environment, and allow direct `npm publish`. The shared
-workflow file is not the publisher identity. Keep both workflow revisions pinned
-together. GitHub-hosted runners and Node 24 provide the OIDC-capable npm CLI.
+workflow file is not the publisher identity. GitHub-hosted runners and Node 24 provide the OIDC-capable npm CLI.
 No npm token or registry secret is needed.
 
 With a recent npm CLI and a maintainer account, check existing publishers first

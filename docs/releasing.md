@@ -5,7 +5,7 @@ technical history. Keep migration and configuration instructions in the PR.
 
 * [Release an application](releasing-applications.md) by changing VERSION.
 * [Release a package](releasing-packages.md) by changing its manifest version.
-* [Version and tag rules](versioning.md) and [runtime contract](application-contract.md).
+* [Version and tag rules](versioning.md) and [application contract](application-contract.md).
 * [Deployment and recovery](https://github.com/chalmers-choir/csk-infra/blob/main/docs/releases.md).
 
 Review the preview and required tests, then merge. The default-branch run validates
