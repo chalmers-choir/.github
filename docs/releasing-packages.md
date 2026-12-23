@@ -1,8 +1,8 @@
 # Package releases
 
-Register each package in csk-shared's publish.yml matrix. Use the unscoped
-directory name and @chalmers-choir scope. Test the complete workspace and inspect
-npm pack. Change only the requested manifest versions and refresh bun.lock.
+csk-shared releases every workspace package that is not marked private. Name each
+package @chalmers-choir/ followed by its directory name. Run the workspace checks,
+including `bun run test:package`. Change only the requested manifest versions and refresh bun.lock.
 One merge can release several packages. The release job filters history by package,
 internal dependencies and common build inputs. Prefer squash merges with PR numbers.
 
