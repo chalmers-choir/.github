@@ -11,9 +11,9 @@
 # It reads the pinned image references from the release notes and works out whether <dir> (the
 # app's migrations) changed since the previous release of the same kind. Without --local it starts
 # csk-infra's "Propose deployment" workflow; with --local it runs that workflow's script,
-# scripts/deploy-release.sh, from your csk-infra checkout instead, so no GitHub Actions run at all.
+# scripts/release/deploy-release.py, from your csk-infra checkout instead, so no GitHub Actions run at all.
 #
-# --dry-run prints what it would ask for, or with --local, deploy-release.sh's dry run.
+# --dry-run prints what it would ask for, or with --local, deploy-release.py's dry run.
 #
 # --repo (the app's repository) defaults to the origin remote's. NOTES and RELEASE_URL in the
 # environment replace reading the release with gh.
@@ -82,7 +82,7 @@ if [ -n "$local_infra" ]; then
   flags=()
   $dry_run && flags+=(--dry-run)
   # shellcheck disable=SC2086 # images is a space-separated list
-  "$local_infra/scripts/deploy-release.sh" --app "$app" --version "${tag#v}" \
+  "$local_infra/scripts/release/deploy-release.py" --app "$app" --version "${tag#v}" \
     --release-url "$release_url" --migrations "$migrations" "${flags[@]+"${flags[@]}"}" $images
 elif $dry_run; then
   echo "Would run $infra_repo's propose-deployment.yml with app=$app version=${tag#v} migrations=$migrations"
