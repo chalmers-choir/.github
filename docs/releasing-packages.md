@@ -14,15 +14,19 @@ Use organization `chalmers-choir`, repository `csk-shared`, calling workflow
 workflow file is not the publisher identity. GitHub-hosted runners and Node 24 provide the OIDC-capable npm CLI.
 No npm token or registry secret is needed.
 
-With a recent npm CLI and a maintainer account, check existing publishers first
+With a maintainer account, check existing publishers first
 and add any missing entries. Confirm npm's browser prompts.
 
 ```sh
-npm trust list @chalmers-choir/release-notes
-npm trust github @chalmers-choir/release-notes --repo chalmers-choir/csk-shared --file publish.yml --allow-publish
+npx npm@latest trust list @chalmers-choir/release-notes
+npx npm@latest trust github @chalmers-choir/release-notes --repo chalmers-choir/csk-shared --file publish.yml --allow-publish
 ```
 
-Repeat for maintenance. Keep existing unrelated publishers intact.
+Older npm versions reject `--allow-publish`. Without it the publisher can only stage a
+version, and the publish job fails. To add the permission, revoke the entry with
+`npx npm@latest trust revoke <package> --id <id from the list>` and create it again.
+
+Repeat for every other package. Keep existing unrelated publishers intact.
 [Admin guide](https://docs.npmjs.com/trusted-publishers/).
 
 ## Recovery
@@ -35,3 +39,9 @@ If registry metadata lags the uploaded tarball, wait for the version endpoint.
 Recovery verifies identical archives and completes missing GitHub Releases.
 An integrity mismatch or dist-tag rewind stops the job. Never unpublish or
 replace an artifact. Consumers adopt exact versions through their own PRs.
+
+## Updates in the applications
+
+Renovate opens one pull request per application when a new version is on npm. Each
+application's `renovate.json` extends [`renovate-preset.json`](../renovate-preset.json),
+which covers only `@chalmers-choir/` packages, keeps exact versions and never merges.
