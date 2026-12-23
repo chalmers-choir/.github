@@ -1,15 +1,29 @@
-# Version conventions
+# Versions and tags
 
-Use a single SemVer without a v prefix. Build metadata is excluded because OCI tags
-cannot represent + and npm strips it. Versions increase strictly within each release line.
-Tags and published artifacts are permanent. Protect release tag patterns against edits
-and deletion, and require reviewed PRs and the Release check on the default branch.
+Versions follow [SemVer](https://semver.org), written without a leading `v`: `0.8.0`. Each release has a
+higher version than the one before.
 
-| Source | Tag | Stable | Candidate |
-| --- | --- | --- | --- |
-| VERSION | v0.6.0 | Staging then eligible for production | Staging only |
-| packages/name/package.json | name/v0.6.0 | npm latest | npm alpha, beta or rc |
+## Choosing a version
 
-0.x is stable unless it has a prerelease suffix. Use 0.7.0-rc.1, 0.7.0-rc.2,
-then 0.7.0. Existing maintenance-v tags and early stable tags marked as GitHub
-prereleases still count as historical boundaries.
+| Change | From `1.4.2` | From `0.4.2` |
+| --- | --- | --- |
+| Something users or other applications rely on stops working as before | `2.0.0` | `0.5.0` |
+| New functionality | `1.5.0` | `0.5.0` |
+| Only fixes | `1.4.3` | `0.4.3` |
+
+To try a release first, add a suffix and count up: `0.8.0-rc.1`, `0.8.0-rc.2`, then `0.8.0`. A version
+with a suffix is a prerelease. Every other version is stable, including those that start with `0`.
+
+Build metadata, such as `0.8.0+5`, isn't allowed, since image tags can't contain `+` and npm removes it.
+
+## What a version leads to
+
+| | Version is in | Tag | Stable | Prerelease |
+| --- | --- | --- | --- | --- |
+| Application | `VERSION` | `v0.8.0` | Staging, then production | Staging only |
+| Package | `packages/<name>/package.json` | `<name>/v0.8.0` | npm's `latest` | npm's `alpha`, `beta` or `rc`, which must be the suffix |
+
+The notes for a stable release cover everything since the previous stable one. Those for a prerelease
+cover what is new since the version before it.
+
+Tags and published versions are permanent. Correct a bad release with a new version.

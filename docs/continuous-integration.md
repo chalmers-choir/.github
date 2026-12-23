@@ -21,7 +21,7 @@ what each check does.
    | `playwright-directory` | has Playwright in a workspace, such as `apps/web` |
 
 4. Open a pull request. When it passes, require the check `ci / CI gate`, as
-   [Repository CI](../github/README.md#repository-ci) describes.
+   [Required checks](repository-settings.md#required-checks) describes.
 
 Keep the job name `ci`, since it is part of the name of the required check. Checks that only one
 application needs go in jobs of their own in the same file, and are required separately.
