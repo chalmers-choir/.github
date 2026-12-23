@@ -18,6 +18,7 @@ A workflow checks out the calling repository as `source` and this one, at the wo
 | `npm.ts` | Publishes a package to npm, or accepts an identical one that exists |
 | `finish.sh` | Creates the GitHub Release |
 | `request-deployment.sh` | Asks csk-infra to deploy a release |
+| `replaced-preview.ts` | Comments on the pull request that the release will replace on shared dev |
 
 `release-images.sh` and `request-deployment.sh` also work from an application's checkout, for when GitHub
 Actions doesn't. `--help` shows how, and csk-infra's

@@ -7,8 +7,9 @@ addresses and runs the sites.
 ## Deploy a pull request
 
 The site is public and shares a server with production, so deploy only code you trust and use made-up
-data. Deploying replaces whatever was there, keeps the site's data and runs the pull request's
-migrations.
+data. Deploying replaces whatever was there and runs the pull request's migrations. The site's data
+stays, except when migrations from another pull request are left behind. Then the site starts over with
+[demo data](https://github.com/chalmers-choir/csk-infra/blob/main/docs/dev.md#demo-data).
 
 1. Write a new comment on the pull request with only `/deploy`. You need write access, and the branch
    must be in the repository itself, not in a fork.
@@ -16,6 +17,9 @@ migrations.
 3. A new comment with ✅ links to the site when it runs your version.
 
 Pushing more commits doesn't update the site. Comment again to deploy them.
+
+A stable release is also deployed here once it runs in production, and replaces the pull request. The
+pull request gets a comment about it when the version is released. Comment `/deploy` to put it back.
 
 If there is no 👍, or no ✅ when the run is done, open the *Deploy PR to shared dev* run under
 *Actions*. If the build passed but the site never answered with the new version, continue in csk-infra's
