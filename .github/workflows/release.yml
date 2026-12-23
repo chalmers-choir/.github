@@ -9,14 +9,14 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  checks:
     if: github.event_name == 'push'
     uses: ./.github/workflows/test-release.yml
 
   release:
-    needs: test
+    needs: checks
     # The checks are skipped here on pull requests, where they run on their own.
-    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.test.result == 'success') }}
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.checks.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
