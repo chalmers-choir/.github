@@ -4,7 +4,7 @@
   "chalmers-sangkor": {"adopt": 28883809},
   "klokkylen": {"adopt": 28959142},
   "utantill": {"adopt": 29973792},
-  "csk-shared": {"tags": ["maintenance-v*", "release-notes/v*"]},
+  "csk-shared": {"tags": ["maintenance-v*", "logging/v*", "maintenance/v*", "release-notes/v*"]},
   ".github": {},
   "csk-infra": {"adopt": 29869751, "review": false, "rebase": false}
 }
