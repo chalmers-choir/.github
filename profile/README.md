@@ -18,6 +18,7 @@ run by the choir's own webmasters.
 | Repository | What it is for |
 | --- | --- |
 | [csk-infra](https://github.com/chalmers-choir/csk-infra) | Where and how the applications run |
+| [CSK Ops](https://github.com/chalmers-choir/csk-ops) | Shows webmasters how the applications are doing |
 | [csk-shared](https://github.com/chalmers-choir/csk-shared) | Packages that several applications use |
 | [.github](https://github.com/chalmers-choir/.github) | How we develop, check and release |
 
