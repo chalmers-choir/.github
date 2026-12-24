@@ -16,7 +16,7 @@ not a description of everything that was built.
 - **Documentation must earn its place.** Every page has a clear purpose and reader. Delete what is no
   longer true or useful. Git keeps the history.
 - **Agents read the same pages as people.** `AGENTS.md` links to them and holds only what is specific
-  to agents.
+  to agents. See [agent instructions](#agent-instructions).
 
 ## In practice
 
@@ -28,6 +28,18 @@ not a description of everything that was built.
 - A README beside the code is for detail that only matters while editing that module. List it in the
   repository's documentation home.
 - Don't describe what is finished or under development. It goes out of date first.
+
+## Agent instructions
+
+What holds everywhere is in this repository's [`AGENTS.md`](../AGENTS.md). Every other repository has its
+own `AGENTS.md`, which starts by telling the agent to fetch the shared one and adds only what is special
+there. It is a command and not a link, because a link is easy to skip. Copy the start from
+[csk-shared](https://github.com/chalmers-choir/csk-shared/blob/main/AGENTS.md).
+
+Next to it is a `CLAUDE.md` with the single line `@AGENTS.md`. Claude Code needs it when it works in
+several repositories at once.
+
+Both files are read in every session, so keep them short.
 
 ## Who owns what
 

@@ -17,6 +17,8 @@ conventions and the automation that the organization's other repositories share.
 | Deploy, or change something in production | [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/README.md) |
 | Report, triage or pick up an issue | [Issue tracker](docs/issue-tracker.md) |
 | Write documentation | [Documentation conventions](docs/documentation.md) |
+| Look up a word the applications use differently | [Shared glossary](docs/glossary.md) |
+| See what coding agents are told | [Agent instructions](AGENTS.md) |
 
 Less often:
 
