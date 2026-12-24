@@ -43,6 +43,7 @@ Read a guide when the task calls for it. From another repository, fetch it with
 | Release, or write release notes. Ordinary pull requests need no release edits | [docs/releasing.md](docs/releasing.md) |
 | Change an application's configuration, health checks, images or start-up | [docs/application-contract.md](docs/application-contract.md) |
 | Change a CI workflow | [docs/continuous-integration.md](docs/continuous-integration.md) |
+| Design something that depends on how the choir works, or meet a choir word you don't know | [docs/choir/README.md](docs/choir/README.md) |
 | Work across applications, or on data one sends to another | [docs/glossary.md](docs/glossary.md) |
 
 ## Working in the `.github` repository

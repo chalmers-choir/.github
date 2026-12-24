@@ -6,6 +6,8 @@ one across them. Every other word is in the application's own glossary: [Hub](ht
 [Klokkylen](https://github.com/chalmers-choir/klokkylen/blob/main/docs/domain/glossary.md) and
 [the website](https://github.com/chalmers-choir/chalmers-sangkor/blob/main/GLOSSARY.md).
 
+The choir's own words, such as *giggrupp* or *Januarimötet*, are in the [choir glossary](choir/glossary.md).
+
 | Word | Hub | Bookie | Website | Klokkylen | Utantill |
 | --- | --- | --- | --- | --- | --- |
 | **Event** | Anything in the choir's calendar, such as a rehearsal, a gig or a concert | A concert that guests can attend, with one or more Performances | Not used. It shows Bookie's Events as Concerts | – | – |
