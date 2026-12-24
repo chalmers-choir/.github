@@ -53,6 +53,25 @@ settings, it MUST use this name:
 [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/environment.md) describes how
 to add, change or remove a variable in a deployment.
 
+## Local development
+
+`bun install`, the environment file if the application needs one, and `bun run dev` SHOULD be all it takes
+to run an application from a fresh clone. `dev` starts the services it needs in Docker, applies migrations
+and adds the data needed to sign in.
+
+Each application has its own ports, so they can all run at once:
+
+| Application | Open | API |
+| --- | --- | --- |
+| Hub | <http://localhost:3000> | 3101 |
+| Website | <http://127.0.0.1:3001> | |
+| Utantill | <http://127.0.0.1:5173> | 4174 |
+| Bookie | <http://127.0.0.1:5174> | 3102 |
+| Klokkylen | <http://127.0.0.1:5175> | 3103 |
+| CSK Ops | <http://127.0.0.1:5176> | 3104 |
+
+A new application MUST take ports that are free in this table.
+
 ## Health
 
 `GET /api/health` tells the deployment check which version is running and whether it works.
