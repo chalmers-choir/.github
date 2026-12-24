@@ -13,9 +13,16 @@ on:
       app:
         required: true
         type: string
+      version:
+        description: >-
+          "pull request", "main" for the latest commit on the default branch, or "stable" for the latest
+          stable release. Empty, as after a comment, means "pull request".
+        type: string
+        default: pull request
       # Manual dispatch can pass numeric inputs as strings. Validate the ID in resolve.
       pr:
-        required: true
+        description: The pull request to deploy
+        required: false
         type: string
 
 concurrency:
@@ -29,14 +36,16 @@ jobs:
       pull-requests: write
     outputs:
       sha: ${{ steps.resolve.outputs.sha }}
+      release: ${{ steps.resolve.outputs.release }}
       host: ${{ steps.resolve.outputs.host }}
     steps:
       - id: resolve
-        name: Resolve open same-repository PR
+        name: Resolve what to deploy
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
           APP: ${{ inputs.app }}
+          VERSION: ${{ inputs.version || 'pull request' }}
         run: |
           set -euo pipefail
           case "$APP" in
@@ -52,11 +61,25 @@ jobs:
             admin|write|maintain) ;;
             *) echo '::error::Shared dev requires repository write access'; exit 1 ;;
           esac
-          [[ "$PR" =~ ^[1-9][0-9]*$ && "$GITHUB_REPOSITORY" == "chalmers-choir/$APP" ]]
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
-            jq -er --arg repo "$GITHUB_REPOSITORY" 'select(.state=="open" and .head.repo.full_name==$repo) | .head.sha')
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          [[ "$GITHUB_REPOSITORY" == "chalmers-choir/$APP" ]]
+          case "$VERSION" in
+            'pull request')
+              [[ "$PR" =~ ^[1-9][0-9]*$ ]] || { echo '::error::Give the number of an open pull request'; exit 1; }
+              sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+                jq -er --arg repo "$GITHUB_REPOSITORY" 'select(.state=="open" and .head.repo.full_name==$repo) | .head.sha')
+              ;;
+            main) sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq .sha) ;;
+            stable)
+              release=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+              [[ "$release" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+              echo "release=${release#v}" >> "$GITHUB_OUTPUT"
+              ;;
+            *) echo '::error::Unknown version'; exit 1 ;;
+          esac
+          if [[ "$VERSION" != stable ]]; then
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          fi
           if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
             comment=$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")
             gh api --silent "repos/$GITHUB_REPOSITORY/issues/comments/$comment/reactions" -f content=+1
@@ -74,19 +97,21 @@ jobs:
       web: ${{ steps.images.outputs.web }}
     steps:
       - uses: actions/checkout@v5
+        if: needs.authorize.outputs.sha
         with:
           ref: ${{ needs.authorize.outputs.sha }}
           persist-credentials: false
           path: source
       - id: images
-        name: Publish immutable API and web images
+        name: Build the images, or find the release's
         env:
           GH_TOKEN: ${{ github.token }}
           APP: ${{ inputs.app }}
           SHA: ${{ needs.authorize.outputs.sha }}
+          RELEASE: ${{ needs.authorize.outputs.release }}
         run: |
           set -euo pipefail
-          VERSION="dev-$SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          VERSION="${RELEASE:-dev-$SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           targets=(api web)
@@ -103,10 +128,14 @@ jobs:
               *) exit 1 ;;
             esac
             tag="ghcr.io/$image:$VERSION"
-            docker buildx build --file "$file" "${args[@]}" \
-              --build-arg "APP_VERSION=$VERSION" --tag "$tag" --push \
-              --metadata-file "$RUNNER_TEMP/$target.json" source
-            digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/$target.json")
+            if [[ -n "$RELEASE" ]]; then
+              digest=$(docker buildx imagetools inspect "$tag" --format '{{.Manifest.Digest}}')
+            else
+              docker buildx build --file "$file" "${args[@]}" \
+                --build-arg "APP_VERSION=$VERSION" --tag "$tag" --push \
+                --metadata-file "$RUNNER_TEMP/$target.json" source
+              digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/$target.json")
+            fi
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
             echo "$output=$tag@$digest" >> "$GITHUB_OUTPUT"
           done
@@ -161,19 +190,32 @@ jobs:
           exit 1
 
   confirm:
-    needs: [authorize, deploy]
-    if: github.event_name == 'issue_comment' && needs.deploy.result == 'success'
+    needs: [build, deploy]
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
-      - name: Link the verified preview
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Describe what is on dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+          VERSION: ${{ needs.build.outputs.version }}
+          REPORT: ${{ runner.temp }}/report.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bun scripts/dev/report.ts
+      - name: Answer the comment
+        if: github.event_name == 'issue_comment'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
-          PREVIEW: ${{ needs.deploy.outputs.url }}
-          SHA: ${{ needs.authorize.outputs.sha }}
         run: |
-          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          gh api --silent "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
-            -f body="✅ [Shared dev]($PREVIEW) is ready for ${SHA:0:8}. [Deployment run]($run)"
+          gh api --silent "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$RUNNER_TEMP/report.md"

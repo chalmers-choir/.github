@@ -1,15 +1,16 @@
-name: Deploy PR to shared dev
-run-name: "Deploy PR #${{ github.event.issue.number || inputs.pr }} to dev"
+name: Deploy to shared dev
+run-name: "Deploy ${{ inputs.version || format('from #{0}', github.event.issue.number) }} to dev"
 
 on:
   issue_comment:
     types: [created]
   workflow_dispatch:
     inputs:
-      pr:
-        description: Open PR number to deploy
-        required: true
-        type: string
+      version:
+        description: The latest main, or the latest stable release
+        type: choice
+        options: [main, stable]
+        default: main
 
 permissions:
   contents: read
@@ -27,4 +28,5 @@ jobs:
       CSK_INFRA_TOKEN: ${{ secrets.CSK_INFRA_TOKEN }}
     with:
       app: ${{ github.event.repository.name }}
-      pr: ${{ format('{0}', github.event.issue.number || inputs.pr) }}
+      version: ${{ inputs.version }}
+      pr: ${{ format('{0}', github.event.issue.number) }}
