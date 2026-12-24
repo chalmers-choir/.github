@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Opens one pull request per app when a package from csk-shared has a new release.",
+  "description": "Opens one pull request per app when a package from csk-shared has a new release, and one a month for the lint tools.",
   "enabledManagers": ["bun"],
   "rangeStrategy": "pin",
   "automerge": false,
@@ -13,6 +13,12 @@
       "matchPackageNames": ["@chalmers-choir/**"],
       "enabled": true,
       "groupName": "CSK shared packages"
+    },
+    {
+      "matchPackageNames": ["oxlint", "oxfmt"],
+      "enabled": true,
+      "groupName": "lint tools",
+      "schedule": ["* 0-6 1 * *"]
     }
   ]
 }
