@@ -9,7 +9,7 @@ conventions and the automation that the organization's other repositories share.
 | --- | --- |
 | See which applications and repositories there are | [Organization profile](profile/README.md) |
 | Work on an application | The README in its repository |
-| Try a pull request in a real environment | [Shared dev](docs/shared-dev.md) |
+| Try a pull request, `main` or a release in a real environment | [Shared dev](docs/shared-dev.md) |
 | Release an application | [Release an application](docs/releasing-applications.md) |
 | Fix production while a test release is on staging | [Release a hotfix](docs/hotfixes.md) |
 | Release a shared package | [Release a package](docs/releasing-packages.md) |

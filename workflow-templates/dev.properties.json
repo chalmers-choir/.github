@@ -1,6 +1,6 @@
 {
   "name": "CSK shared dev",
-  "description": "Deploy a trusted open PR by number or with a /deploy comment.",
+  "description": "Deploy a trusted pull request, main or the latest stable release, by hand or with a /deploy comment.",
   "iconName": "octicon rocket",
   "categories": ["Deployment"]
 }

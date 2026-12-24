@@ -2,6 +2,7 @@
 
 | Directory | What it holds |
 | --- | --- |
+| [`dev/`](dev) | What the shared workflow for [shared dev](../docs/shared-dev.md) runs: `report.ts` says which versions the applications there have |
 | [`release/`](release) | What the shared workflows run to release applications and packages |
 | [`repository-management/`](repository-management) | The organization's [repository settings](../docs/repository-settings.md), and the script that applies them. No workflow runs it |
 | [`../tests/`](../tests) | The tests, in the same directories |
