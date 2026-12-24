@@ -1,8 +1,9 @@
 # Shared dev
 
 Each application has one dev site, where a pull request can be tried in a real environment before it is
-merged. The latest `main` or stable release can be put there too, without affecting staging or production. [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/dev.md) lists the
-addresses and runs the sites.
+merged. The latest `main` or stable release can be put there too, without affecting staging or production.
+[csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/dev.md) lists the addresses and
+runs the sites.
 
 ## Deploy to it
 
@@ -12,27 +13,33 @@ stays, except when the database has migrations that the new version doesn't, suc
 request or when going back to the stable release. Then the site starts over with
 [demo data](https://github.com/chalmers-choir/csk-infra/blob/main/docs/dev.md#demo-data).
 
-1. Write a new comment on a pull request in the application's repository, with only one of these. You
-   need write access.
+### A pull request
 
-   | Comment | Deploys |
-   | --- | --- |
-   | `/deploy` | This pull request. It must be open, and its branch in the repository itself, not in a fork |
-   | `/deploy main` | The latest commit on the default branch, also in Hub, where it is called `master` |
-   | `/deploy stable` | The latest stable release |
-
-   For the last two, any pull request works, also a merged one. The answer comes there.
+1. Write a new comment on the pull request with only `/deploy`. You need write access, and the branch
+   must be in the repository itself, not in a fork.
 2. A 👍 on your comment means that the deployment has started.
-3. A new comment with ✅ links to the site when it runs your version. It also lists what the applications
-   it works with run on dev, with ⚠️ for everything that isn't a stable release.
+3. A new comment with ✅ links to the site when it runs your version.
 
-Without a pull request, open *Deploy to shared dev* under *Actions* in the application's repository and
-choose **Run workflow**. The answer is then in the run's summary.
+Pushing more commits doesn't update the site. Comment again to deploy them.
 
-New commits don't update the site. Comment again to deploy them.
+### `main` or the latest stable release
+
+1. In the application's repository, open **Actions → Deploy to shared dev** and choose **Run workflow**.
+   You need write access.
+2. Choose `main` or `stable` and start it. `main` is the latest commit on the default branch, also in Hub,
+   where the branch is called `master`.
+3. The run turns green when the site runs that version. Its summary links to the site.
+
+### What else is on dev
+
+The answer to `/deploy`, and the run's summary, list what the applications it works with run on dev. A ⚠️
+marks everything that isn't a stable release.
+
+### Releases and failures
 
 A stable release, unless it is a [hotfix](hotfixes.md), is also deployed here once it runs in production,
-and replaces the pull request. The pull request gets a comment about it when the version is released. Comment `/deploy` to put it back.
+and replaces what was there. A pull request gets a comment about it when the version is released. Comment
+`/deploy` to put it back.
 
 If there is no 👍, or no ✅ when the run is done, open the *Deploy to shared dev* run under
 *Actions*. If the build passed but the site never answered with the new version, continue in csk-infra's

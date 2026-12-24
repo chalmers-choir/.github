@@ -24,16 +24,11 @@ let work: string;
 
 beforeEach(() => {
 	work = mkdtempSync(join(tmpdir(), "deploy-dev-test-"));
-	comment("/deploy");
+	writeFileSync(join(work, "event"), '{"comment":{"id":123}}');
 });
 
 afterEach(() => rmSync(work, { recursive: true, force: true }));
 
-const comment = (body: string) =>
-	writeFileSync(
-		join(work, "event"),
-		JSON.stringify({ comment: { id: 123, body } }),
-	);
 const outputs = () => readFileSync(join(work, "output"), "utf8");
 
 /** Runs a named step after `mock`, which defines the commands it calls as functions. */
@@ -47,6 +42,7 @@ function step(name: string, mock: string, env: Record<string, string>) {
 		env: {
 			...process.env,
 			GH_TOKEN: "fixture",
+			VERSION: "pull request",
 			GITHUB_ACTOR: "writer",
 			GITHUB_EVENT_NAME: "issue_comment",
 			GITHUB_EVENT_PATH: "event",
@@ -94,29 +90,26 @@ for (const [role, app, allowed] of [
 		expect(existsSync(join(work, "reacted"))).toBe(allowed);
 	});
 
-for (const [body, event, version, resolved] of [
-	["/deploy main", "issue_comment", "", "sha=" + "c".repeat(40)],
-	["/Deploy stable", "issue_comment", "", "release=1.2.0"],
-	["/deploy production", "issue_comment", "", undefined],
-	["", "workflow_dispatch", "main", "sha=" + "c".repeat(40)],
-	["", "workflow_dispatch", "stable", "release=1.2.0"],
-	["", "workflow_dispatch", "pull request", undefined],
+for (const [version, resolved] of [
+	["main", "sha=" + "c".repeat(40)],
+	["stable", "release=1.2.0"],
+	// Without a number.
+	["pull request", undefined],
+	["production", undefined],
 ] as const)
-	test(`${event} "${body || version}" gives ${resolved ?? "an error"}`, () => {
-		comment(body);
+	test(`"${version}" gives ${resolved ?? "an error"}`, () => {
 		const mock = `
       gh() {
         case "$*" in
           */permission*) echo write ;;
           */commits/HEAD*) echo ${"c".repeat(40)} ;;
           */releases/latest*) echo v1.2.0 ;;
-          */reactions*) ;;
           *) exit 1 ;;
         esac
       }`;
 		const { ok } = step("Resolve what to deploy", mock, {
 			APP: "csk-hub",
-			GITHUB_EVENT_NAME: event,
+			GITHUB_EVENT_NAME: "workflow_dispatch",
 			GITHUB_REPOSITORY: "chalmers-choir/csk-hub",
 			PR: "",
 			VERSION: version,
