@@ -26,6 +26,7 @@ you work for says wins over both.
 ## Ask a maintainer first
 
 - Merging, releasing and deploying each need a maintainer's yes. In `csk-infra`, merging to `main` deploys.
+  Only [dev](docs/agents-on-dev.md) is open to agents: you may deploy pull requests and sign in there.
 - Never run maintenance commands against production from a developer's computer. They run in the
   application's container.
 - The repositories are public. Keep secrets, personal data, log contents and details of a leak out of
@@ -43,6 +44,7 @@ Read a guide when the task calls for it. From another repository, fetch it with
 | Release, or write release notes. Ordinary pull requests need no release edits | [docs/releasing.md](docs/releasing.md) |
 | Change an application's configuration, health checks, images or start-up | [docs/application-contract.md](docs/application-contract.md) |
 | Change a CI workflow | [docs/continuous-integration.md](docs/continuous-integration.md) |
+| Deploy to dev, or test there | [docs/agents-on-dev.md](docs/agents-on-dev.md) |
 | Work across applications, or on data one sends to another | [docs/glossary.md](docs/glossary.md) |
 
 ## Working in the `.github` repository
