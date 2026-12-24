@@ -33,7 +33,7 @@ not a description of everything that was built.
 
 What holds everywhere is in this repository's [`AGENTS.md`](../AGENTS.md). Every other repository has its
 own `AGENTS.md`, which starts by telling the agent to fetch the shared one and adds only what is special
-there. A plain link isn't enough, because agents rarely open it. Copy the start from
+there. It is a command and not a link, because a link is easy to skip. Copy the start from
 [csk-shared](https://github.com/chalmers-choir/csk-shared/blob/main/AGENTS.md).
 
 Next to it is a `CLAUDE.md` with the single line `@AGENTS.md`. Claude Code needs it when it works in
