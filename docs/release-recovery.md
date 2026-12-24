@@ -13,6 +13,8 @@ The preview comment says that validation failed, and the *Release* check has the
 | Message | What to do |
 | --- | --- |
 | `Expected a higher SemVer` | Raise the version above the current one. Leave out `v` and anything after a `+` |
+| `releases only its own fixes` | A [hotfix branch](hotfixes.md) such as `release/0.8` releases `0.8.x` only. Release anything else from the default branch |
+| `Expected a version below …` | The default branch has a test release of the same version. Raise it there first, such as from `0.8.4-beta.1` to `0.8.5-beta.1`, and release that |
 | `Tag already in use` or `npm version exists` | Choose the next version |
 | `Also proposed by #…` | Another open pull request releases the same version. Agree on which one goes first |
 | `Conflicting release` | A GitHub Release already has this version. Choose the next one |
@@ -22,7 +24,7 @@ If there is no comment, check that the branch is in the repository itself and no
 
 ## After merging
 
-Open the failed run on the default branch.
+Open the failed run on the branch that you merged to.
 
 | What failed | What to do |
 | --- | --- |

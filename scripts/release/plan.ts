@@ -27,6 +27,11 @@ function version(ref: string) {
 		throw Error("Unexpected package name");
 	return manifest.version;
 }
+// Hotfixes come from release/X.Y while the default branch is on its way to a later version.
+const branch: string = pr
+	? pr.base.ref
+	: (event.ref?.replace("refs/heads/", "") ?? event.repository.default_branch);
+const hotfix = !pkg && branch.startsWith("release/");
 const marker = "<!-- csk-release-" + (pkg || "app") + " -->";
 let preview = "";
 function comment(message: string) {
@@ -76,7 +81,7 @@ function plan() {
 	let validationFailure: unknown;
 	const merged = () =>
 		api("/commits/" + sha + "/pulls").find(
-			(p: any) => p.merged_at && p.base.ref === event.repository.default_branch,
+			(p: any) => p.merged_at && p.base.ref === branch,
 		);
 	if (
 		exists(sha, config) &&
@@ -122,6 +127,15 @@ function plan() {
 		(!old && priorVersion && Bun.semver.order(v, priorVersion) < 0)
 	)
 		throw Error("Expected a higher SemVer without v or build metadata");
+	if (hotfix) {
+		const [major, minor] = v.split(".");
+		if (v.includes("-") || branch !== `release/${major}.${minor}`)
+			throw Error(`${branch} releases only its own fixes, without a suffix`);
+		// Otherwise the hotfix would replace the test release on staging.
+		const next = version("origin/" + event.repository.default_branch);
+		if (next.includes("-") && Bun.semver.order(v, next) > 0)
+			throw Error(`Expected a version below ${next} on the default branch`);
+	}
 	const tag = prefix + v;
 	const pre = v.includes("-");
 	const channel = pre
@@ -251,8 +265,10 @@ function plan() {
 		? "Publish to npm (" + channel + ") and GitHub Releases."
 		: process.env.TAG_ONLY
 			? "Create the tag and GitHub Release."
-			: "Publish GHCR images and GitHub Release, verify staging" +
-				(pre ? " only." : ", then promote to production if checks pass.");
+			: hotfix
+				? "Publish GHCR images and GitHub Release, then promote to production if checks pass. Staging is updated first, unless it runs a newer version. Shared dev is left alone."
+				: "Publish GHCR images and GitHub Release, verify staging" +
+					(pre ? " only." : ", then promote to production if checks pass.");
 	preview +=
 		target +
 		"\n\n" +

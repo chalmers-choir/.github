@@ -4,7 +4,7 @@
 # Run it from the app's checkout when GitHub Actions can't (scripts/README.md).
 #
 #   request-deployment.sh --tag v1.2.3 --app <app> [--migrations <dir>] [--repo owner/name] \
-#     [--infra-repo owner/name]
+#     [--infra-repo owner/name] [--hotfix]
 #   request-deployment.sh ... --local <path to a csk-infra checkout>
 #   request-deployment.sh ... --dry-run
 #
@@ -14,6 +14,8 @@
 # scripts/release/deploy-release.py, from your csk-infra checkout instead, so no GitHub Actions run at all.
 #
 # --dry-run prints what it would ask for, or with --local, deploy-release.py's dry run.
+#
+# --hotfix lets a release from a release/X.Y branch reach production while staging runs a newer version.
 #
 # --repo (the app's repository) defaults to the origin remote's. NOTES and RELEASE_URL in the
 # environment replace reading the release with gh.
@@ -29,7 +31,7 @@ origin_repo() {
   git remote get-url origin | sed -E 's#^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)##; s#\.git$##'
 }
 
-tag="" app="" repo="" migrations_dir="" infra_repo=chalmers-choir/csk-infra local_infra="" dry_run=false
+tag="" app="" repo="" migrations_dir="" infra_repo=chalmers-choir/csk-infra local_infra="" dry_run=false hotfix=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --tag) tag="${2:-}"; shift 2 ;;
@@ -39,6 +41,7 @@ while [ $# -gt 0 ]; do
     --infra-repo) infra_repo="${2:-}"; shift 2 ;;
     --local) local_infra="${2:-}"; shift 2 ;;
     --dry-run) dry_run=true; shift ;;
+    --hotfix) hotfix=true; shift ;;
     -h | --help) usage; exit 0 ;;
     *) echo "Unknown argument $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -81,16 +84,21 @@ echo "▸ $app ${tag#v}: migrations since ${previous:-the first release}: $migra
 if [ -n "$local_infra" ]; then
   flags=()
   $dry_run && flags+=(--dry-run)
+  $hotfix && flags+=(--hotfix)
   # shellcheck disable=SC2086 # images is a space-separated list
   "$local_infra/scripts/release/deploy-release.py" --app "$app" --version "${tag#v}" \
     --release-url "$release_url" --migrations "$migrations" "${flags[@]+"${flags[@]}"}" $images
 elif $dry_run; then
-  echo "Would run $infra_repo's propose-deployment.yml with app=$app version=${tag#v} migrations=$migrations"
+  echo "Would run $infra_repo's propose-deployment.yml with app=$app version=${tag#v} migrations=$migrations hotfix=$hotfix"
   echo "  images: $images"
   echo "  release_url: $release_url"
 else
+  # Only for hotfixes, so that an ordinary request stays as it was.
+  inputs=()
+  $hotfix && inputs+=(-f hotfix=true)
   gh workflow run propose-deployment.yml --repo "$infra_repo" \
     -f sha="$(git rev-parse "$tag^{commit}")" -f app="$app" -f version="${tag#v}" -f images="$images" \
-    -f release_url="$release_url" -f migrations="$migrations"
+    -f release_url="$release_url" -f migrations="$migrations" \
+    "${inputs[@]+"${inputs[@]}"}"
   echo "Asked $infra_repo to deploy $app ${tag#v}."
 fi

@@ -7,7 +7,7 @@ applied with a script, so that a change is reviewed like code. Merging a change 
 
 | Setting | Rule |
 | --- | --- |
-| Default branch | Changed only through pull requests, with every conversation resolved. Can't be deleted or force-pushed, and keeps a linear history |
+| Default branch, and [hotfix branches](hotfixes.md) such as `release/0.8` | Changed only through pull requests, with every conversation resolved. Can't be deleted or force-pushed, and keeps a linear history |
 | Review | One approval from a code owner, given again after new commits. A repository admin can merge a pull request without it |
 | Code owners | [`@chalmers-choir/webmasters-active`](https://github.com/orgs/chalmers-choir/teams/webmasters-active) owns everything |
 | Merging | Squash or rebase. Merged branches are deleted, and auto-merge is off |

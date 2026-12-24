@@ -125,6 +125,15 @@ test("csk-infra needs no review and only squashes", () => {
 	});
 });
 
+test("hotfix branches are protected like the default branch", () => {
+	const [review, branch] = rulesets(repositories["csk-hub"]!);
+	for (const { conditions } of [review!, branch!])
+		expect(conditions.ref_name.include).toEqual([
+			"~DEFAULT_BRANCH",
+			"refs/heads/release/[0-9]*",
+		]);
+});
+
 test("required checks are left to each repository", () => {
 	for (const config of Object.values(repositories))
 		for (const { rules } of rulesets(config))

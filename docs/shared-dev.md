@@ -18,8 +18,8 @@ stays, except when migrations from another pull request are left behind. Then th
 
 Pushing more commits doesn't update the site. Comment again to deploy them.
 
-A stable release is also deployed here once it runs in production, and replaces the pull request. The
-pull request gets a comment about it when the version is released. Comment `/deploy` to put it back.
+A stable release, unless it is a [hotfix](hotfixes.md), is also deployed here once it runs in production,
+and replaces the pull request. The pull request gets a comment about it when the version is released. Comment `/deploy` to put it back.
 
 If there is no 👍, or no ✅ when the run is done, open the *Deploy PR to shared dev* run under
 *Actions*. If the build passed but the site never answered with the new version, continue in csk-infra's

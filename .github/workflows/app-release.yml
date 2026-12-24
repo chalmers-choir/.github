@@ -18,14 +18,19 @@ on:
 
 jobs:
   release:
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch)
+    # Hotfixes are released from release/X.Y. Creating that branch releases nothing.
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' &&
+       (github.ref_name == github.event.repository.default_branch ||
+        (startsWith(github.ref, 'refs/heads/release/') && !github.event.created)))
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
       packages: write
     concurrency:
-      group: app-release-${{ github.event.pull_request.number || 'publish' }}
+      group: app-release-${{ github.event.pull_request.number || format('publish-{0}', github.ref_name) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v6
@@ -73,13 +78,16 @@ jobs:
           MIGRATIONS: ${{ inputs.migrations }}
         run: |
           test -n "$GH_TOKEN"
+          flags=()
+          [[ "$GITHUB_REF" != refs/heads/release/* ]] || flags+=(--hotfix)
           NOTES="$(cat ../images)"
           export NOTES
           export RELEASE_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
-          ../automation/scripts/release/request-deployment.sh --app "$APP" --tag "$TAG" --migrations "$MIGRATIONS"
-      # A stable release continues to shared dev after production. A prerelease stops at staging.
+          ../automation/scripts/release/request-deployment.sh --app "$APP" --tag "$TAG" --migrations "$MIGRATIONS" "${flags[@]}"
+      # A stable release continues to shared dev after production. A prerelease stops at staging, and a
+      # hotfix at production.
       - name: Tell the pull request on shared dev that it will be replaced
-        if: steps.plan.outputs.tag && !contains(steps.plan.outputs.tag, '-')
+        if: steps.plan.outputs.tag && !contains(steps.plan.outputs.tag, '-') && !startsWith(github.ref, 'refs/heads/release/')
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
