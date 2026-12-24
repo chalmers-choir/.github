@@ -75,9 +75,9 @@ to add, change or remove a variable in a deployment.
 ## Feature checks
 
 A deployed application SHOULD check every 5 minutes whether it can use what its features need, such as
-storage, email and Hub, and log each result. The
-[health page](https://github.com/chalmers-choir/csk-infra/blob/main/docs/observability.md#dashboards) in
-Grafana shows them. `@chalmers-choir/maintenance/checks` does this.
+storage, email and Hub, and log each result. [CSK Ops](https://github.com/chalmers-choir/csk-ops) shows them,
+and [Grafana's alerts](https://github.com/chalmers-choir/csk-infra/blob/main/docs/observability.md#alerts)
+read them. `@chalmers-choir/maintenance/checks` does this.
 
 Each result is an `info` entry with the `msg` `feature.checked` and these fields:
 
