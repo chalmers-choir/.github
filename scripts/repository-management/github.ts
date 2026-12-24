@@ -42,7 +42,8 @@ export async function api<T = any>(
 ): Promise<T> {
 	const { stdout, stderr, exitCode } = await request(path, method, data);
 	if (exitCode !== 0) throw Error(`${path}: ${stderr}`);
-	return JSON.parse(stdout);
+	// Some writes answer with nothing.
+	return JSON.parse(stdout || "null");
 }
 
 /** The response, or undefined when GitHub answers 404. */

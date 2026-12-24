@@ -3,6 +3,9 @@ import config from "./repositories.json";
 
 export type RepositoryConfig = {
 	adopt?: number;
+	checks: string[];
+	upToDate?: boolean;
+	homepage?: string;
 	review?: boolean;
 	rebase?: boolean;
 	tags?: string[];
@@ -28,8 +31,14 @@ export function mergeSettings(config: RepositoryConfig) {
 		allow_rebase_merge: config.rebase ?? true,
 		allow_auto_merge: false,
 		delete_branch_on_merge: true,
+		...(config.homepage ? { homepage: config.homepage } : {}),
 	};
 }
+
+export const secretScanning = {
+	secret_scanning: { status: "enabled" },
+	secret_scanning_push_protection: { status: "enabled" },
+};
 
 export function rulesets(config: RepositoryConfig): Ruleset[] {
 	const pullRequest = (review: boolean): Rule => ({
@@ -51,7 +60,7 @@ export function rulesets(config: RepositoryConfig): Ruleset[] {
 		rules: Rule[],
 		bypass: unknown[] = [],
 	): Ruleset => ({
-		name: "Choir " + name,
+		name,
 		enforcement: "active",
 		target,
 		rules,
@@ -61,7 +70,7 @@ export function rulesets(config: RepositoryConfig): Ruleset[] {
 
 	const branch = ["~DEFAULT_BRANCH"];
 	const review = ruleset(
-		"review",
+		"Choir review",
 		"branch",
 		branch,
 		[pullRequest(true)],
@@ -77,17 +86,32 @@ export function rulesets(config: RepositoryConfig): Ruleset[] {
 	return [
 		// Review comes first, so that it is in place before the adopted rule changes.
 		...((config.review ?? true) ? [review] : []),
-		ruleset("branch", "branch", branch, [
+		ruleset("Choir branch", "branch", branch, [
 			{ type: "deletion" },
 			{ type: "non_fast_forward" },
 			{ type: "required_linear_history" },
 			pullRequest(false),
 		]),
 		ruleset(
-			"releases",
+			"Choir releases",
 			"tag",
 			["v*", ...(config.tags ?? [])].map((tag) => "refs/tags/" + tag),
 			[{ type: "deletion" }, { type: "update" }],
 		),
+		ruleset("Repository CI", "branch", branch, [
+			{
+				type: "required_status_checks",
+				parameters: {
+					// A new branch has no results yet.
+					do_not_enforce_on_create: true,
+					required_status_checks: config.checks.map((context) => ({
+						context,
+						// GitHub Actions
+						integration_id: 15368,
+					})),
+					strict_required_status_checks_policy: config.upToDate ?? false,
+				},
+			},
+		]),
 	];
 }

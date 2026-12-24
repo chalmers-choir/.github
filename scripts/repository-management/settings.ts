@@ -20,6 +20,7 @@ import {
 	type Rule,
 	type Ruleset,
 	rulesets,
+	secretScanning,
 } from "./rulesets";
 
 const usage = `Usage: bun run settings [--check | --apply | --owners-pr] [--repo <name>]
@@ -36,7 +37,11 @@ const TEAM = "webmasters-active";
 const OWNERS = `* @${ORG}/${TEAM}\n`;
 const OWNERS_FILE = ".github/CODEOWNERS";
 
-type Change = { path: string; method: "POST" | "PUT" | "PATCH"; data: unknown };
+type Change = {
+	path: string;
+	method: "POST" | "PUT" | "PATCH";
+	data?: unknown;
+};
 
 async function inspect(name: string) {
 	const config = repositories[name]!;
@@ -73,13 +78,29 @@ async function inspect(name: string) {
 					errors.push(`Review existing ${other} before overriding`);
 	}
 
-	const patch = Object.fromEntries(
+	const patch: Record<string, unknown> = Object.fromEntries(
 		Object.entries(mergeSettings(config)).filter(
 			([key, value]) => repo[key] !== value,
 		),
 	);
 	for (const [key, value] of Object.entries(patch))
 		messages.push(`${key}: ${repo[key]} -> ${value}`);
+
+	const security = Object.entries(secretScanning).filter(
+		([key, { status }]) => repo.security_and_analysis?.[key]?.status !== status,
+	);
+	if (security.length)
+		patch.security_and_analysis = Object.fromEntries(security);
+	for (const [key, { status }] of security)
+		messages.push(
+			`${key}: ${repo.security_and_analysis?.[key]?.status} -> ${status}`,
+		);
+
+	const reporting = root + "/private-vulnerability-reporting";
+	if (!(await api(reporting)).enabled) {
+		messages.push("private vulnerability reporting: off -> on");
+		changes.push({ path: reporting, method: "PUT" });
+	}
 
 	const path = root + "/rulesets";
 	let unmanaged = await api<{ id: number; name: string }[]>(
