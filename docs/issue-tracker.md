@@ -34,7 +34,7 @@ These labels say what an issue is waiting for. Agent skills use the same names f
 | `ready-for-human` | Needs a person to do it |
 | `wontfix` | Decided against |
 
-If a repository lacks a label you need, create it with this name.
+Every repository has them. A new repository needs them created with these names.
 
 **PRs as a request surface: no.** Only issues are triaged, not pull requests from outside the
 organization.

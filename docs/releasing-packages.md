@@ -26,4 +26,5 @@ If something fails, go to [Release recovery](release-recovery.md#packages).
 
 Renovate opens one pull request in each application that uses the package. Review and merge it like any
 other. Its settings are in [`renovate-preset.json`](../renovate-preset.json), which each application's
-`renovate.json` extends. They cover only `@chalmers-choir/` packages, keep exact versions and never merge.
+`renovate.json` extends. They cover only `@chalmers-choir/` packages and,
+once a month, the lint tools. They keep exact versions and never merge.
