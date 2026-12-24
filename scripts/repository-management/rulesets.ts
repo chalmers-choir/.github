@@ -68,7 +68,8 @@ export function rulesets(config: RepositoryConfig): Ruleset[] {
 		conditions: { ref_name: { include, exclude: [] } },
 	});
 
-	const branch = ["~DEFAULT_BRANCH"];
+	// Hotfixes are released from branches such as release/0.8.
+	const branch = ["~DEFAULT_BRANCH", "refs/heads/release/[0-9]*"];
 	const review = ruleset(
 		"Choir review",
 		"branch",

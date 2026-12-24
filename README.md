@@ -11,6 +11,7 @@ conventions and the automation that the organization's other repositories share.
 | Work on an application | The README in its repository |
 | Try a pull request in a real environment | [Shared dev](docs/shared-dev.md) |
 | Release an application | [Release an application](docs/releasing-applications.md) |
+| Fix production while a test release is on staging | [Release a hotfix](docs/hotfixes.md) |
 | Release a shared package | [Release a package](docs/releasing-packages.md) |
 | Fix a release that failed | [Release recovery](docs/release-recovery.md) |
 | Deploy, or change something in production | [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/README.md) |

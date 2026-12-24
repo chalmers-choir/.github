@@ -4,6 +4,7 @@ A release starts when a pull request that raises a version is merged. Nobody cre
 Releases by hand. Other pull requests don't touch the version, and collect until the next release.
 
 - [Release an application](releasing-applications.md)
+- [Release a hotfix](hotfixes.md), when the default branch already has a later version
 - [Release a package](releasing-packages.md)
 - [Release recovery](release-recovery.md), when something fails
 - [Versions and tags](versioning.md), to choose the number
