@@ -12,6 +12,7 @@ import {
 	mergeSettings,
 	repositories,
 	rulesets,
+	secretScanning,
 } from "../../scripts/repository-management/rulesets";
 
 const script = join(
@@ -37,8 +38,11 @@ const file = ${JSON.stringify(join(work, "github.json"))};
 const github = JSON.parse(readFileSync(file, "utf8"));
 if (method !== "GET") {
   appendFileSync(${JSON.stringify(join(work, "writes"))}, method + " " + path + "\\n");
-  Object.assign(github[path], JSON.parse(readFileSync(0, "utf8")));
+  const body = readFileSync(0, "utf8");
+  if (body) Object.assign(github[path], JSON.parse(body));
+  else github[path].enabled = true;
   writeFileSync(file, JSON.stringify(github));
+  if (!body) process.exit(0);
 }
 if (!(path in github)) {
   console.error("gh: Not Found (HTTP 404)");
@@ -49,8 +53,8 @@ console.log(JSON.stringify(github[path]));
 		{ mode: 0o755 },
 	);
 	// A repository that follows the rules.
-	const [review, branch, releases] = rulesets(repositories["csk-hub"]!);
-	const live = { 1: review!, 20584712: branch!, 3: releases! };
+	const [review, branch, releases, ci] = rulesets(repositories["csk-hub"]!);
+	const live = { 1: review!, 20584712: branch!, 3: releases!, 5: ci! };
 	github = {
 		[team]: { privacy: "closed" },
 		[root]: {
@@ -58,8 +62,10 @@ console.log(JSON.stringify(github[path]));
 			archived: false,
 			private: false,
 			permissions: { admin: true },
-			...mergeSettings({}),
+			...mergeSettings(repositories["csk-hub"]!),
+			security_and_analysis: secretScanning,
 		},
+		[root + "/private-vulnerability-reporting"]: { enabled: true },
 		[root + "/teams?per_page=100"]: [
 			{ slug: "webmasters-active", permission: "admin" },
 		],
@@ -67,7 +73,7 @@ console.log(JSON.stringify(github[path]));
 		[root + "/rulesets?per_page=100"]: [
 			...Object.entries(live).map(([id, { name }]) => ({ id: +id, name })),
 			// Never read or changed: there is no response for it.
-			{ id: 4, name: "Repository CI" },
+			{ id: 4, name: "Something else" },
 		],
 	};
 	for (const [id, ruleset] of Object.entries(live))
@@ -115,8 +121,8 @@ test("only an admin can merge without a review", () => {
 });
 
 test("csk-infra needs no review and only squashes", () => {
-	const [branch, , ...rest] = rulesets(repositories["csk-infra"]!);
-	expect(rest).toEqual([]);
+	const [branch, ...rest] = rulesets(repositories["csk-infra"]!);
+	expect(rest.map(({ name }) => name)).not.toContain("Choir review");
 	expect(
 		branch!.rules.find((rule) => rule.type === "pull_request")!.parameters,
 	).toMatchObject({
@@ -126,20 +132,38 @@ test("csk-infra needs no review and only squashes", () => {
 });
 
 test("hotfix branches are protected like the default branch", () => {
-	const [review, branch] = rulesets(repositories["csk-hub"]!);
-	for (const { conditions } of [review!, branch!])
+	const all = rulesets(repositories["csk-hub"]!);
+	for (const { conditions } of all.filter((r) => r.target === "branch"))
 		expect(conditions.ref_name.include).toEqual([
 			"~DEFAULT_BRANCH",
 			"refs/heads/release/[0-9]*",
 		]);
 });
 
-test("required checks are left to each repository", () => {
-	for (const config of Object.values(repositories))
-		for (const { rules } of rulesets(config))
-			expect(rules.map((rule) => rule.type)).not.toContain(
-				"required_status_checks",
-			);
+test("every repository requires its checks to pass, for admins too", () => {
+	for (const config of Object.values(repositories)) {
+		const ci = rulesets(config).find(({ name }) => name === "Repository CI")!;
+		const checks = ci.rules[0]!.parameters!.required_status_checks;
+		expect(checks).not.toEqual([]);
+		expect(ci.bypass_actors).toEqual([]);
+	}
+});
+
+test("secret scanning and private vulnerability reporting are turned on", () => {
+	const reporting = root + "/private-vulnerability-reporting";
+	github[root].security_and_analysis = {
+		secret_scanning: { status: "disabled" },
+		secret_scanning_push_protection: { status: "disabled" },
+	};
+	github[reporting].enabled = false;
+	const preview = settings();
+	expect(preview.output).toContain("secret_scanning: disabled -> enabled");
+	expect(preview.output).toContain(
+		"private vulnerability reporting: off -> on",
+	);
+	const applied = settings("--apply");
+	expect(applied.errors).toBe("");
+	expect(applied.writes).toEqual([`PUT ${reporting}`, `PATCH ${root}`]);
 });
 
 test("a repository that follows the rules has no drift", () => {
@@ -147,7 +171,7 @@ test("a repository that follows the rules has no drift", () => {
 	expect(result.errors).toBe("");
 	expect(result.exitCode).toBe(0);
 	expect(result.output).toBe(
-		"chalmers-choir/csk-hub\nUnmanaged: Repository CI (4)\n",
+		"chalmers-choir/csk-hub\nUnmanaged: Something else (4)\n",
 	);
 });
 

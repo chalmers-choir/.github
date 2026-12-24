@@ -1,10 +1,10 @@
 {
-  "csk-hub": {"adopt": 20584712},
-  "csk-bookie": {"adopt": 27659125},
-  "chalmers-sangkor": {"adopt": 28883809},
-  "klokkylen": {"adopt": 28959142},
-  "utantill": {"adopt": 29973792},
-  "csk-shared": {"tags": ["maintenance-v*", "logging/v*", "maintenance/v*", "release-notes/v*"]},
-  ".github": {},
-  "csk-infra": {"adopt": 29869751, "review": false, "rebase": false}
+  "csk-hub": {"adopt": 20584712, "checks": ["ci / CI gate", "release / release"], "homepage": "https://portal.chalmerssangkor.se"},
+  "csk-bookie": {"adopt": 27659125, "checks": ["ci / CI gate", "release / release"], "homepage": "https://bookie.chalmerssangkor.se"},
+  "chalmers-sangkor": {"adopt": 28883809, "checks": ["ci / CI gate", "release / release", "release-image"], "homepage": "https://chalmerssangkor.se"},
+  "klokkylen": {"adopt": 28959142, "checks": ["ci / CI gate", "release / release"], "homepage": "https://klokkylen.chalmerssangkor.se"},
+  "utantill": {"adopt": 29973792, "checks": ["ci / CI gate", "release / release"], "homepage": "https://utantill.chalmerssangkor.se"},
+  "csk-shared": {"checks": ["check"], "tags": ["maintenance-v*", "logging/v*", "maintenance/v*", "release-notes/v*"]},
+  ".github": {"checks": ["test"]},
+  "csk-infra": {"adopt": 29869751, "checks": ["stacks"], "upToDate": true, "review": false, "rebase": false}
 }
