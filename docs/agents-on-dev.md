@@ -25,15 +25,25 @@ Agents may do this without asking. Staging holds real people, so they never test
 2. **If that is another open pull request, ask the person you work for before you replace it.** Someone
    may be testing it. A release, a closed pull request or your own can be replaced. So can a build of
    `main`.
-3. **Deploy** as described in [Shared dev](shared-dev.md). The comment must be exactly `/deploy`, without
-   a signature or anything else:
+3. **Start the workflow** *Deploy to shared dev* with the pull request's number. `ref` is the default
+   branch, which is `master` in csk-hub:
 
    ```bash
-   gh api repos/chalmers-choir/utantill/issues/<pull request>/comments -f body=/deploy
+   gh api -X POST repos/chalmers-choir/utantill/actions/workflows/dev.yml/dispatches \
+     -f ref=main -f 'inputs[pr]=<pull request>'
    ```
 
-4. **Check the version** at `/api/health` again before you test, and once more when you are done. If it
-   changed in between, someone else deployed and your result doesn't count.
+   Don't comment `/deploy`. That is for people, and an agent's GitHub connection may change commands in
+   comments so that nothing starts. The [same limits](shared-dev.md#a-pull-request) apply here.
+4. **Wait for the run.** It takes a few minutes, and turns green when the site runs the pull request:
+
+   ```bash
+   gh api 'repos/chalmers-choir/utantill/actions/workflows/dev.yml/runs?event=workflow_dispatch&per_page=3' \
+     --jq '.workflow_runs[] | [.display_title, .status, .conclusion, .html_url] | @tsv'
+   ```
+
+5. **Check the version** at `/api/health` before you test, and again when you are done. If it changed in
+   between, someone else deployed and your result doesn't count.
 
 Say in your reply what you left on dev. Starting a site over deletes its data, so ask before you do that.
 

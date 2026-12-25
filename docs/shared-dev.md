@@ -22,6 +22,9 @@ request or when going back to the stable release. Then the site starts over with
 
 Pushing more commits doesn't update the site. Comment again to deploy them.
 
+You can also start it from **Actions**, as below, with the pull request's number. Then the answer is in the
+run's summary and not on the pull request. [Coding agents](agents-on-dev.md) do it that way.
+
 ### `main` or the latest stable release
 
 1. In the application's repository, open **Actions → Deploy to shared dev** and choose **Run workflow**.
