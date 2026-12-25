@@ -28,7 +28,8 @@ Actions doesn't. `--help` shows how, and csk-infra's
 ## Changing them
 
 Run the checks from the root of the repository. They need [Bun](https://bun.sh), `jq`,
-[ShellCheck](https://www.shellcheck.net) and [actionlint](https://github.com/rhysd/actionlint):
+[ShellCheck](https://www.shellcheck.net) and [actionlint](https://github.com/rhysd/actionlint). On macOS,
+install the last three with `brew install jq shellcheck actionlint`. Then run:
 
 ```sh
 bun install
