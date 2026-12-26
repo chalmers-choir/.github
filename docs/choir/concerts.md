@@ -27,3 +27,17 @@ closely with the konsertmästare so that promotion and concert planning fit toge
 
 The choir has normally used Nortic for ticket sales. It intends to move to its own ticketing service,
 Bookie, to reduce costs.
+
+## Clothes and symbols
+
+Each choir has its own colour: Kammarkören blue, Manskören green and Damkören yellow. These are
+not generally part of concert dress, though Manskören may wear a green detail such as a bow tie at
+its own concerts.
+
+The established dress code for the Christmas concerts is all black with a small red detail. Other
+concert clothing varies. All black is common, Manskören often wears suits for its own concerts, and
+spring concerts may use lighter colours. Formal gigs such as doctoral conferments and professorial
+installations call for formal evening or ceremonial dress (*frack* or *högtidsdräkt*).
+
+The choir's pin and ribbon (see [honours](membership.md#honours)) may be worn at choir parties.
+The Chalmers student cap is worn on selected occasions, such as gigs at graduation ceremonies.
