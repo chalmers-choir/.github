@@ -62,3 +62,8 @@ association (*studieförbund*) it works with, which wants attendance reported fo
 | *Förtjänstmedalj*, medal of merit | Awarded by the körmöte. A member with 75% attendance in six terms can also buy one |
 | *Körmästare* | Everyone who has served a year on the Board and been discharged from liability (*ansvarsfrihet*). It is automatic and for life |
 | *Hederskorist* | Someone proposed by at least 15 active members and elected by three quarters of the körmöte |
+
+## Former members
+
+The choir does not have a general formal alumni network. Former singers who want to reconnect can
+join Chalmers Sångkörs seniorförening, a network of former members, often later in life.
