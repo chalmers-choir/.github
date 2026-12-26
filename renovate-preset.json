@@ -1,24 +1,127 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Opens one pull request per app when a package from csk-shared has a new release, and one a month for the lint tools.",
-  "enabledManagers": ["bun"],
+  "description": "Monthly grouped npm/Bun updates, separate major upgrades, immediate security fixes.",
+  "enabledManagers": [
+    "bun",
+    "npm",
+    "dockerfile"
+  ],
   "rangeStrategy": "pin",
   "automerge": false,
+  "timezone": "Europe/Stockholm",
+  "schedule": [
+    "* * 1 * *"
+  ],
+  "minimumReleaseAge": "3 days",
+  "separateMajorMinor": true,
+  "separateMinorPatch": false,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "automerge": false,
+    "groupName": null,
+    "schedule": [],
+    "minimumReleaseAge": null,
+    "prCreation": "immediate"
+  },
   "packageRules": [
     {
-      "matchPackageNames": ["*"],
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchPackageNames": [
+        "!oven/bun"
+      ],
       "enabled": false
     },
     {
-      "matchPackageNames": ["@chalmers-choir/**"],
-      "enabled": true,
-      "groupName": "CSK shared packages"
+      "matchDepTypes": [
+        "peerDependencies"
+      ],
+      "rangeStrategy": "widen"
     },
     {
-      "matchPackageNames": ["oxlint", "oxfmt"],
-      "enabled": true,
-      "groupName": "lint tools",
-      "schedule": ["* 0-6 1 * *"]
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "groupName": "Monthly compatible dependency updates"
+    },
+    {
+      "matchPackageNames": [
+        "drizzle-orm",
+        "drizzle-kit"
+      ],
+      "ignoreUnstable": false,
+      "respectLatest": false,
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?$/"
+    },
+    {
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "matchCurrentVersion": "<7",
+      "allowedVersions": "<7"
+    },
+    {
+      "matchPackageNames": [
+        "@typescript/typescript6"
+      ],
+      "allowedVersions": "<7"
+    },
+    {
+      "matchPackageNames": [
+        "drizzle-orm",
+        "drizzle-kit"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "Drizzle major"
+    },
+    {
+      "matchPackageNames": [
+        "vite",
+        "@vitejs/plugin-react",
+        "@vitejs/plugin-react-swc"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "Vite major"
+    },
+    {
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "React major"
+    },
+    {
+      "matchPackageNames": [
+        "@chalmers-choir/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "CSK shared major"
+    },
+    {
+      "matchPackageNames": [
+        "bun",
+        "oven-sh/bun",
+        "oven/bun"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "Bun major"
     }
   ]
 }
