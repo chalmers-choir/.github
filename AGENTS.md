@@ -29,13 +29,17 @@ you work for says wins over both.
   Only [dev](docs/agents-on-dev.md) is open to agents: you may deploy pull requests and sign in there.
 - Never run maintenance commands against production from a developer's computer. They run in the
   application's container.
-- The repositories are public. Keep secrets, personal data, log contents and details of a leak out of
+- The engineering repositories are public. Keep secrets, personal data, log contents and details of a
+  leak out of
   commits, issues and pull requests. Report security problems [privately](SECURITY.md).
 
 ## Guides
 
 Read a guide when the task calls for it. From another repository, fetch it with
-`curl -fsSL https://raw.githubusercontent.com/chalmers-choir/.github/main/<path>`.
+`curl -fsSL https://raw.githubusercontent.com/chalmers-choir/.github/main/<path>` for public guides.
+The choir's domain documentation is private: use authenticated GitHub access if available, and do not
+copy private details into public issues, pull requests or documentation. If you cannot access it, ask a
+maintainer.
 
 | Before you | Read |
 | --- | --- |
@@ -45,6 +49,7 @@ Read a guide when the task calls for it. From another repository, fetch it with
 | Change an application's configuration, health checks, images or start-up | [docs/application-contract.md](docs/application-contract.md) |
 | Change a CI workflow | [docs/continuous-integration.md](docs/continuous-integration.md) |
 | Deploy to dev, or test there | [docs/agents-on-dev.md](docs/agents-on-dev.md) |
+| Design something that depends on how the choir works, or meet a choir word you don't know | [How the choir works (private)](https://github.com/chalmers-choir/webmasteriet-docs/blob/main/choir/README.md) |
 | Work across applications, or on data one sends to another | [docs/glossary.md](docs/glossary.md) |
 
 ## Working in the `.github` repository
