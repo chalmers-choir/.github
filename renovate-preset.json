@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Monthly grouped npm/Bun updates, separate major upgrades, immediate security fixes.",
+  "description": "Monthly grouped npm/Bun and Docker updates, separate major upgrades, immediate security fixes.",
   "enabledManagers": ["bun", "npm", "dockerfile"],
   "rangeStrategy": "pin",
   "automerge": false,
@@ -19,16 +19,34 @@
   },
   "packageRules": [
     {
+      "description": "Manage Dockerfile image dependencies, not system package manager dependencies.",
       "matchManagers": ["dockerfile"],
-      "matchPackageNames": ["!oven/bun"],
+      "matchDatasources": ["!docker"],
       "enabled": false
+    },
+    {
+      "description": "GitOps releases, not Renovate, select CSK application images.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/chalmers-choir/**"],
+      "enabled": false
+    },
+    {
+      "description": "Apply the release-age delay where the container registry provides timestamps.",
+      "matchDatasources": ["docker"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Keep the Caddy base image immutable.",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["caddy"],
+      "pinDigests": true
     },
     {
       "matchDepTypes": ["peerDependencies"],
       "rangeStrategy": "widen"
     },
     {
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
       "groupName": "Monthly compatible dependency updates"
     },
     {
