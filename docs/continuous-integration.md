@@ -11,6 +11,7 @@ for Node-based tooling. The production application runtime still follows its own
 ## Setting it up
 
 1. Give the application the commands in the contract.
+   For applications with files, include the [Garage integration tests](storage.md#testing).
 2. Copy [the starter](../workflow-templates/ci.yml) to `.github/workflows/ci.yml` and choose a
    [workflow version](workflow-versions.md).
 3. Set the inputs. Everything is off by default.
