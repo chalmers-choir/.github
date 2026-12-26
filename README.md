@@ -17,7 +17,7 @@ conventions and the automation that the organization's other repositories share.
 | Deploy, or change something in production | [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/README.md) |
 | Report, triage or pick up an issue | [Issue tracker](docs/issue-tracker.md) |
 | Write documentation | [Documentation conventions](docs/documentation.md) |
-| Understand the choir itself: its year, its people and its words | [How the choir works](docs/choir/README.md) |
+| Understand the choir itself: its year, its people and its words | [How the choir works (private)](https://github.com/chalmers-choir/webmasteriet-docs/blob/main/choir/README.md) |
 | Look up a word the applications use differently | [Shared glossary](docs/glossary.md) |
 | See what coding agents are told | [Agent instructions](AGENTS.md) |
 

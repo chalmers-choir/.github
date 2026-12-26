@@ -45,7 +45,8 @@ Both files are read in every session, so keep them short.
 
 | Repository | Owns |
 | --- | --- |
-| `.github` | Organization-wide conventions, shared workflows and releasing, and [how the choir works](choir/README.md) |
+| `.github` | Organization-wide conventions, shared workflows and releasing |
+| [`webmasteriet-docs`](https://github.com/chalmers-choir/webmasteriet-docs) (private) | Webmästeriet onboarding, meeting records and [how the choir works](https://github.com/chalmers-choir/webmasteriet-docs/blob/main/choir/README.md) |
 | [`csk-infra`](https://github.com/chalmers-choir/csk-infra/blob/main/docs/README.md) | Infrastructure, deployment, secrets and operations |
 | [`csk-shared`](https://github.com/chalmers-choir/csk-shared) | Shared packages: their use, contracts and development |
 | Each application | Its own domain, architecture, development and configuration |

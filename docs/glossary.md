@@ -6,7 +6,7 @@ one across them. Every other word is in the application's own glossary: [Hub](ht
 [Klokkylen](https://github.com/chalmers-choir/klokkylen/blob/main/docs/domain/glossary.md) and
 [the website](https://github.com/chalmers-choir/chalmers-sangkor/blob/main/GLOSSARY.md).
 
-The choir's own words, such as *giggrupp* or *Januarimötet*, are in the [choir glossary](choir/glossary.md).
+The choir's own words are in the [choir glossary (private)](https://github.com/chalmers-choir/webmasteriet-docs/blob/main/choir/glossary.md).
 
 | Word | Hub | Bookie | Website | Klokkylen | Utantill |
 | --- | --- | --- | --- | --- | --- |
