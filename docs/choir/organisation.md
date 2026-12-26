@@ -96,6 +96,11 @@ announcements. The choir intends to move official announcements into CSK Hub so 
 find them in one place. Hub is also intended to bring together registration, attendance recording,
 sign-ups for parties and rehearsals, and gig organisation, including signing up for gigs.
 
+The choir has long lacked a common chat space. Many singers previously used Messenger; as some do not
+want to use Meta, the choir has moved towards Signal. In practice this has not fully met the choir's
+needs, including keeping conversation history available. The goal is for Hub to provide a common
+space for group chats and other conversations needed to organise the choir.
+
 Google Workspace is widely used by the Board and committees, which have their own restricted
 drives. The *medlemsdriven* is a separate shared Google Drive available to all choir members,
 containing assorted material for the membership.
