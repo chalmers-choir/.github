@@ -13,6 +13,7 @@ of it.
 | How someone joins, and what membership means | [Membership](membership.md) |
 | Who decides, and what the Board and committees do | [Organisation](organisation.md) |
 | How budgets, fees and reimbursements work | [Money](money.md) |
+| How the choir's room and fridge work | [Klok](klok.md) |
 | When and how the choirs rehearse | [Rehearsals](rehearsals.md) |
 | How the summer tour is organised | [Tours](tours.md) |
 | How the choir arranges its own concerts | [Concerts](concerts.md) |
