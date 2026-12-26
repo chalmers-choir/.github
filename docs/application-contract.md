@@ -34,6 +34,7 @@ settings, it MUST use this name:
 | `REDIS_URL` | Redis connection string |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | [File storage](storage.md) |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Sign-in through Hub |
+| `COOKIE_SECRET` | Separate random secret for sign-in transaction and session cookies |
 | `EMAIL_MODE` | `smtp` sends email, `log` only logs that it would have. Defaults to `log` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Outgoing email |
 | `TRUSTED_PROXIES` | Networks whose forwarded client address is believed |
@@ -52,6 +53,42 @@ settings, it MUST use this name:
 
 [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/environment.md) describes how
 to add, change or remove a variable in a deployment.
+
+## Sign-in and sessions
+
+These rules apply to applications that sign in through Hub as OIDC Login Clients. Hub's own session
+policy is separate. Use the application's approved roles and local or emergency sign-in rules.
+
+- Use OIDC discovery for the configured issuer and authorization code flow with PKCE, state and
+  nonce. Validate the issuer, audience, ID token signature and claims before trusting identity.
+  UserInfo must belong to that identity. Keep any fail-closed, reduced-privilege fallback documented.
+- An app MUST use a separate randomly generated `COOKIE_SECRET` of at least 32 characters, distinct
+  from `OIDC_CLIENT_SECRET`. Validate complete sign-in configuration before enabling the feature.
+  Never use the client secret to sign a cookie, derive a session key or encrypt stored data.
+- Database-backed apps MUST use an opaque, cryptographically random session token, store only its
+  digest in their own database, and enforce expiry on the server. Local logout MUST revoke the
+  server session. A database-less app MAY use an authenticated cookie session; document that early
+  individual revocation isn't available without server state.
+- Sessions MUST have a 12-hour absolute lifetime from sign-in unless an application records a
+  justified exception. Login transactions expire within 10 minutes and are single-use.
+- Authentication cookies MUST be HttpOnly, SameSite=Lax, Path=/ and host-only. In deployed HTTPS
+  environments they MUST be Secure and use the `__Host-` prefix, followed by the repository name and
+  `_session` or `_login`; loopback development can omit the prefix and Secure. Use separate
+  purpose-bound signing keys derived from the cookie secret. Reject invalid or expired cookies.
+- Session records for Hub Login Clients MUST store the verified issuer and subject, and session
+  ID (`sid`) when present. A valid back-channel logout token ends only matching sessions. Validate
+  signature, issuer, audience, issuance time, event type and token ID; require `sub` or `sid`, reject
+  `nonce`, and make replay harmless. Role changes in Hub end the affected person's application
+  sessions without ending their Hub session. Signing in again obtains current roles. A cookie-only
+  application (currently CSK Ops) is excluded from back-channel revocation unless server state is added.
+- Log successful sign-in and logout as audit events; log failures as short reason codes without
+  credentials, tokens, cookies, callback parameters or personal data. Preserve each app's authorization
+  rules, emergency access, Bookie's volunteer and bearer-token flows, and Klokkylen's encrypted Hub-token
+  handling. Do not extend admin privileges until its role-change revocation path is verified.
+
+Use the shared sign-in/session package in csk-shared once available. Verify sign-in, expiry, logout,
+role changes and invalid tokens on DEV or staging before releasing any adopting application. Deploy
+the separate cookie secret first, and keep local-only authentication disabled outside local development.
 
 ## Local development
 

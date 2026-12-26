@@ -5,7 +5,7 @@
   "klokkylen": {"adopt": 28959142, "checks": ["ci / CI gate", "release / release"], "homepage": "https://klokkylen.chalmerssangkor.se"},
   "utantill": {"adopt": 29973792, "checks": ["ci / CI gate", "release / release"], "homepage": "https://utantill.chalmerssangkor.se"},
   "csk-ops": {"checks": ["ci / CI gate", "release / release"], "homepage": "https://ops.chalmerssangkor.se"},
-  "csk-shared": {"checks": ["check"], "tags": ["maintenance-v*", "logging/v*", "maintenance/v*", "release-notes/v*", "storage/v*"]},
+  "csk-shared": {"checks": ["check"], "tags": ["maintenance-v*", "logging/v*", "maintenance/v*", "release-notes/v*", "storage/v*", "auth/v*"]},
   ".github": {"checks": ["test"]},
   "csk-infra": {"adopt": 29869751, "checks": ["stacks"], "upToDate": true, "review": false, "rebase": false}
 }
