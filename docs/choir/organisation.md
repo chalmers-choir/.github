@@ -61,6 +61,14 @@ Hub calls the Gigmästare on the Board *CSK-gigmästare*, to tell them apart fro
 | **Valberedningen** | One singer from each choir, none of them on the Board | Nominates people for every election |
 | **Arkivariet** | One or more *arkivarier* | Documents the choir in sound, pictures and writing |
 
+### Other groups in practice
+
+- **Webmästeriet** handles the choir's IT-related tasks.
+- **Utantillkommittén** is appointed and convenes roughly every four or five years to write, compile,
+  print and distribute the next edition of the internal songbook Utantill.
+- **Föräldramötet** is not really a committee. It is the gathering of all stämföräldrar and the secretary,
+  providing a way to reach everyone in the choir through their Voices.
+
 ## In each choir
 
 | Role | What they do |
