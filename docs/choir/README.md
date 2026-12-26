@@ -13,6 +13,7 @@ of it.
 | How someone joins, and what membership means | [Membership](membership.md) |
 | Who decides, and what the Board and committees do | [Organisation](organisation.md) |
 | When and how the choirs rehearse | [Rehearsals](rehearsals.md) |
+| How the summer tour is organised | [Tours](tours.md) |
 | How the choir arranges its own concerts | [Concerts](concerts.md) |
 | How a gig goes from request to invoice | [Gigs](gigs.md) |
 

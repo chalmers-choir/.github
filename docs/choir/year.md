@@ -26,7 +26,7 @@ has four study periods (*läsperioder*) of eight study weeks (*läsveckor*) each
 | Mid or late May | [Decembermötet](organisation.md#körmötet) |
 | End of May | Each choir's spring concert, and the tour's home concert |
 | End of the spring term | **Vårbalen**, or just *balen* |
-| Summer | The tour. Those who signed up have rehearsed for it during the spring |
+| Summer | [The tour](tours.md). Those who signed up have rehearsed for it during the spring |
 
 ## Parties
 
