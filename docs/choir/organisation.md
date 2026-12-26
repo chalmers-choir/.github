@@ -76,3 +76,14 @@ among the conductors through the Förste konsertmästare, who has the overall vi
 - **Revisorer**, two auditors, examine the choir's finances and activities. They can't be on the Board, and
   don't have to be members.
 - **Inspektor** oversees the association, and settles disputes about what the statutes mean.
+
+## Chalmers and other choirs
+
+CSK represents Chalmers and sings at graduation ceremonies, Chalmers festivities and student cap
+ceremonies (*mösspåtagningar*). The choir has friendly relationships with the student union's
+committees and cultural associations, helping one another when needed.
+
+Its main friend choir is Kungliga Teknologkören at KTH in Stockholm. The choirs have a regular
+exchange, alternating between visiting and hosting, as described in [the choir's year](year.md).
+CSK also has good relationships with the other student choirs in Gothenburg, including through
+the shared Körnatta concert and sittning.
