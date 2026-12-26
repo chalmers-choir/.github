@@ -52,12 +52,21 @@
       "groupName": "Drizzle major"
     },
     {
-      "matchPackageNames": ["vite", "@vitejs/plugin-react", "@vitejs/plugin-react-swc"],
+      "matchPackageNames": [
+        "vite",
+        "@vitejs/plugin-react",
+        "@vitejs/plugin-react-swc"
+      ],
       "matchUpdateTypes": ["major"],
       "groupName": "Vite major"
     },
     {
-      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom"
+      ],
       "matchUpdateTypes": ["major"],
       "groupName": "React major"
     },
