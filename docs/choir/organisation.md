@@ -65,7 +65,9 @@ Hub calls the Gigmästare on the Board *CSK-gigmästare*, to tell them apart fro
 
 - **Webmästeriet** handles the choir's IT-related tasks.
 - **Utantillkommittén** is appointed and convenes roughly every four or five years to write, compile,
-  print and distribute the next edition of the internal songbook Utantill.
+  print and distribute the next edition of Utantill, the internal songbook shared by all three choirs.
+  Damkören also has its own separate internal songbook. As of December 2026, the previous edition of
+  that book is out of stock and a new edition is being prepared.
 - **Föräldramötet** is not really a committee. It is the gathering of all stämföräldrar and the secretary,
   providing a way to reach everyone in the choir through their Voices.
 
