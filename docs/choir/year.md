@@ -8,7 +8,7 @@ has four study periods (*läsperioder*) of eight study weeks (*läsveckor*) each
 | Two weeks before the autumn term | *Nollningen*, Chalmers' reception of new students. Many gigs, sung for free at *sittningar* |
 | First Thursday of study week 1, each study period | *Pubrundan*: the student sections' pubs open, and the choir likes to sing pop-up performances around campus |
 | Early September, study week 1 | The choirs start to rehearse. [Auditions](membership.md#joining) in the first two weeks |
-| After the auditions | **Förbrödringsgasken** welcomes the new singers |
+| Late September, after the auditions | **Förbrödringsgasken** welcomes the new singers |
 | 1 October | The choir sings at the *mösspåtagning* |
 | Early October | **Körnatta** with the other student choirs in Gothenburg: a large free concert, then a sittning for them all |
 | About mid-October | [Januarimötet](organisation.md#körmötet) |
@@ -25,7 +25,7 @@ has four study periods (*läsperioder*) of eight study weeks (*läsveckor*) each
 | 30 April, *Valborg* | *Sillfrukost*, singing at the mösspåtagning at Olgas trappor, and often public concerts |
 | Mid or late May | [Decembermötet](organisation.md#körmötet) |
 | End of May | Each choir's spring concert, and the tour's home concert |
-| End of the spring term | **Vårbalen**, or just *balen* |
+| Towards the end of May | **Vårbalen**, or just *balen* |
 | Summer | [The tour](tours.md). Those who signed up have rehearsed for it during the spring |
 
 ## Parties
