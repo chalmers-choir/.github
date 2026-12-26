@@ -6,6 +6,7 @@ has four study periods (*läsperioder*) of eight study weeks (*läsveckor*) each
 | When | What |
 | --- | --- |
 | Two weeks before the autumn term | *Nollningen*, Chalmers' reception of new students. Many gigs, sung for free at *sittningar* |
+| First Thursday of study week 1, each study period | *Pubrundan*: the student sections' pubs open, and the choir likes to sing pop-up performances around campus |
 | Early September, study week 1 | The choirs start to rehearse. [Auditions](membership.md#joining) in the first two weeks |
 | After the auditions | **Förbrödringsgasken** welcomes the new singers |
 | 1 October | The choir sings at the *mösspåtagning* |
