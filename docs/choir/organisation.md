@@ -87,3 +87,14 @@ Its main friend choir is Kungliga Teknologkören at KTH in Stockholm. The choirs
 exchange, alternating between visiting and hosting, as described in [the choir's year](year.md).
 CSK also has good relationships with the other student choirs in Gothenburg, including through
 the shared Körnatta concert and sittning.
+
+## Communication and digital tools
+
+Official communications from the Board to the choir currently go by email. Facebook is used less
+than it used to be, mainly for informal posts and arranging social activities rather than official
+announcements. The choir intends to move official announcements into CSK Hub so that members can
+find them in one place.
+
+Google Workspace is widely used by the Board and committees, which have their own restricted
+drives. The *medlemsdriven* is a separate shared Google Drive available to all choir members,
+containing assorted material for the membership.
