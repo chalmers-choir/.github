@@ -24,9 +24,8 @@ The npm publisher uses Node.js 26 LTS and checks the required npm version for tr
 
 If something fails, go to [Release recovery](release-recovery.md#packages).
 
-## Updates in the applications
+## Dependency updates
 
-Renovate opens one pull request in each application that uses the package. Review and merge it like any
-other. Its settings are in [`renovate-preset.json`](../renovate-preset.json), which each application's
-`renovate.json` extends. They cover only `@chalmers-choir/` packages and,
-once a month, the lint tools. They keep exact versions and never merge.
+The six applications, csk-shared and .github extend [the common Renovate preset](../renovate-preset.json). Ordinary npm and Bun minor and patch upgrades are grouped monthly on the first day of the month (Stockholm time), after a three-day release-age delay. Major upgrades are proposed separately; related Drizzle, Vite, React, Bun runtime and CSK shared package major updates are grouped. Review monthly updates together across repositories to keep common versions aligned. Renovate never merges automatically.
+
+Review Bun's packageManager and Dockerfile versions together. Direct dependencies are pinned; library peer ranges remain ranges. Drizzle follows release candidates until stable. Keep the deliberate TypeScript 6 compiler exceptions until upstream supports TypeScript 7. GitHub vulnerability alerts bypass the schedule and release-age delay. Enable dependency graph and Dependabot alerts and ensure Renovate has access. Infrastructure container images remain tracked in csk-infra#193.
