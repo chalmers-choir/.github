@@ -14,7 +14,7 @@ has four study periods (*läsperioder*) of eight study weeks (*läsveckor*) each
 | End of October | Autumn concerts, one for each choir or two choirs together |
 | End of October, early November | Each choir's *rephelg*, a weekend away to rehearse the Christmas repertoire |
 | November | *Helkörsrep*: all three choirs rehearse the songs they sing together |
-| First weekend of Advent | The Christmas concerts, Friday and Saturday, with joint songs and each choir's own. **Julpubben** follows the last one |
+| First weekend of Advent | The [Christmas concerts](concerts.md#christmas-concerts), Friday and Saturday, with joint songs and each choir's own. **Julpubben** follows the last one |
 | December | The student union's Christmas dinner, and rehearsals for Lucia |
 | 13 December | [Lucia](gigs.md#lucia) |
 | Around Lucia | **Julkalaset**, the last big party before Christmas |
