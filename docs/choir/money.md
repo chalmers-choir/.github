@@ -21,3 +21,8 @@ Members receive an email with the due date for the term's fee and can pay throug
 A singer who has made a reimbursable purchase fills in a paper form available at Klok, staples the
 receipt to it and leaves it in the mailbox there. The kassör checks the mailbox periodically,
 records the expense in the accounts and arranges payment to the singer.
+
+## Sponsorship
+
+Chalmers University of Technology sometimes contributes SEK 40,000 towards the summer tour.
+This is not a guaranteed annual contribution.
