@@ -37,7 +37,7 @@ application needs go in jobs of their own in the same file, and are required sep
 | Build | `build` |
 | Integration tests | `test:integration`, with PostgreSQL in `TEST_DATABASE_URL` |
 | Browser tests | `test:e2e`, with the same database. Traces of failed tests are kept for 7 days |
-| Dependency audit | `bun audit`, in pull requests only |
+| Dependency audit | `bun audit` for every committed Bun lockfile, including independent tools, in pull requests only |
 | CI gate | Fails unless every job that the inputs ask for passed |
 
 A new commit cancels the run for the previous one in the same pull request. After merging, the release

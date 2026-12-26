@@ -169,7 +169,13 @@ jobs:
     steps:
       - *checkout
       - *bun
-      - run: bun audit
+      - name: Audit committed Bun lockfiles
+        run: |
+          # Independent tools (such as OpenAPI generation) can have their own lockfile.
+          while IFS= read -r -d '' lock; do
+            echo "Auditing $lock"
+            (cd "$(dirname "$lock")" && bun audit) || exit 1
+          done < <(git ls-files -z -- 'bun.lock' '*/bun.lock')
 
   # GitHub counts a skipped job as passed, so check that everything the inputs ask for really ran.
   gate:
