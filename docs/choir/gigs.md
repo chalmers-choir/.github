@@ -31,9 +31,24 @@ Before the groups, each gig was a poll to the whole choir, and whoever answered 
 
 Much of what is sung comes from [Utantill](glossary.md), the choir's songbook.
 
+## Nollningen
+
+During the summer, the choir emails the reception committees (*mottagningskommittéer*) to offer free
+gigs and ask when they would like the choir to come. Since not all members have returned for the term,
+temporary groups are assembled from available singers for these gigs rather than relying on the fixed
+giggrupper.
+
 ## Lucia
 
 Lucia, 13 December, is the busiest day for gigs. Small groups, *luciatåg*, sing for many customers on the
 same day. They sing mostly simple Christmas songs from Utantill, and some of the Christmas concert's
 repertoire. Planning starts in September, when the Gigmästare asks last year's customers if they want the
 choir back.
+
+In about October, the Gigmästare on the Board sends out a form asking each singer about availability
+during Lucia. They use the answers to assemble luciatåg and assign customers around everyone's
+schedules.
+
+There are also larger performances open to singers who want to join. For example, around 30–40
+singers often gather in Klok at about 06:00 for a porridge breakfast before singing at the student
+union's Lucia morning in Kårrestaurangen.
