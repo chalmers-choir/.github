@@ -3,6 +3,8 @@
 For publishing a new version of a package in [csk-shared](https://github.com/chalmers-choir/csk-shared).
 A package that has never been published needs [setup](release-setup.md#a-package) as well.
 
+The npm publisher uses Node.js 26 LTS and checks the required npm version for trusted publishing.
+
 ## Steps
 
 1. **Raise the version.** On a new branch in csk-shared, change `version` in

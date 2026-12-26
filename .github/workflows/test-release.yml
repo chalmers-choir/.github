@@ -15,6 +15,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          package-manager-cache: false
       - run: bun install --frozen-lockfile
       - run: bun run format:check
       - run: bun run lint
