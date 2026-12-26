@@ -24,7 +24,8 @@ meetings in a row, and need the student union's approval.
 ## Board elections and handover
 
 In the spring, the outgoing Board organises an *aspning*, an opportunity to find prospective candidates
-for the next Board. Valberedningen takes part and presents its nominations to Decembermötet, where the
+for the next Board. It is open to the whole choir, including people who have previously served on the
+Board; they can share their experience or stand for election again. Valberedningen takes part and presents its nominations to Decembermötet, where the
 members elect the incoming Board.
 
 Both Boards are responsible for arranging a proper handover, preferably during the summer so that the
