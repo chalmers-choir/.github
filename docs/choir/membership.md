@@ -53,6 +53,8 @@ An active member must attend at least **75% of their choir's rehearsals and conc
 
 Each stämförälder reports the attendance of their Voice. The choir also needs it for Sensus, the study
 association (*studieförbund*) it works with, which wants attendance reported for rehearsals and concerts.
+Each term, attendance is entered into Sensus's system, signed and submitted. A designated person in
+each choir appears to be responsible for its list; the exact responsible role needs confirmation.
 
 ## Honours
 
