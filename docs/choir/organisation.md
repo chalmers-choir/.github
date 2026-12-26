@@ -21,6 +21,16 @@ Members are called 21 days ahead, and get the final agenda and documents 7 days 
 raises a question by sending a motion at least 14 days ahead. The statutes can only be changed by two
 meetings in a row, and need the student union's approval.
 
+## Board elections and handover
+
+In the spring, the outgoing Board organises an *aspning*, an opportunity to find prospective candidates
+for the next Board. Valberedningen takes part and presents its nominations to Decembermötet, where the
+members elect the incoming Board.
+
+Both Boards are responsible for arranging a proper handover, preferably during the summer so that the
+new Board can begin work as soon as its term starts on 1 July. There is also an informal social handover
+with both Boards during the summer, mainly to build camaraderie.
+
 ## The Board
 
 *Styrelsen*, or *styret*, decides between the meetings. It has eight positions, held for one year.
