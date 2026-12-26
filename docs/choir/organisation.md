@@ -59,6 +59,18 @@ Hub calls the Gigmästare on the Board *CSK-gigmästare*, to tell them apart fro
 | **Notfiskal** | Copies and hands out sheet music, and looks after the sheet music archive |
 | **Konsertmästare** and **gigmästare** | The choir's own, who are also in Konsertmästeriet and Gigmästeriet |
 
+## Conductors
+
+Conductors are elected at Decembermötet. When one is leaving, the choir advertises the vacancy publicly.
+The outgoing conductor may also suggest candidates. Applicants send a CV; selected candidates are
+interviewed, and those who progress are invited to conduct the choir as an audition (*provdirigering*).
+After the auditions, the Board and Valberedningen recommend a candidate to the körmöte, which votes.
+
+In practice, a conductor has considerable artistic freedom in their own choir, including the repertoire
+and how rehearsals are run, preferably in dialogue with the singers. There is no formal division of
+every artistic decision. Decisions involving the joint choir are expected to be discussed and coordinated
+among the conductors through the Förste konsertmästare, who has the overall view of the joint work.
+
 ## Outside the Board
 
 - **Revisorer**, two auditors, examine the choir's finances and activities. They can't be on the Board, and
