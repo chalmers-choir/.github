@@ -8,6 +8,8 @@ regularly go there after rehearsals and concerts.
 
 Singers studying at Chalmers can have access added to their student union card (*kårkort*).
 Singers who do not study there generally need to ask someone with access to let them in.
+Access involves entering Kyrkan first, then Klok. A wireless doorbell at Kyrkan now rings in Klok,
+so someone already in the room can come and meet a singer who is waiting outside.
 
 ## Looking after the room
 
