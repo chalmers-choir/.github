@@ -11,7 +11,8 @@ New singers are admitted at the start of each term.
 3. At the audition they meet Rekryteringskommittén and a conductor. They tell a little about themselves,
    hear about the choir, and sing.
 4. When every audition is done, the committee meets and decides who is admitted.
-5. The new singers get their answer and start to rehearse. The first fee is due during the term.
+5. The new singers get their answer by email. In practice they accept the place and become members by
+   attending the first rehearsal. The first fee is due during the term.
 
 Applicants can say which choir they prefer. The committee tries to follow that, but it decides the choir,
 and picks the Voice that suits the singer. The Board can also call an extra audition during a term.
@@ -64,6 +65,9 @@ association (*studieförbund*) it works with, which wants attendance reported fo
 | *Hederskorist* | Someone proposed by at least 15 active members and elected by three quarters of the körmöte |
 
 ## Former members
+
+A singer who wants to leave tells the Board directly or indicates that they are leaving on the
+membership status form sent out at the end of each term.
 
 The choir does not have a general formal alumni network. Former singers who want to reconnect can
 join Chalmers Sångkörs seniorförening, a network of former members, often later in life.
