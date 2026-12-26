@@ -83,7 +83,7 @@ jobs:
           name: notes-${{ inputs.package }}
       - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       - name: Check GitHub OIDC and npm support
         run: |

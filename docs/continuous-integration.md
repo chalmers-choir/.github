@@ -5,6 +5,9 @@ Every application runs the same checks through one shared workflow,
 [commands in the application contract](application-contract.md#commands), so the application decides
 what each check does.
 
+CI installs the application's pinned Bun version from `packageManager`, and Node.js 26 LTS
+for Node-based tooling. The production application runtime still follows its own deployment image.
+
 ## Setting it up
 
 1. Give the application the commands in the contract.
