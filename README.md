@@ -9,12 +9,13 @@ conventions and the automation that the organization's other repositories share.
 | --- | --- |
 | See which applications and repositories there are | [Organization profile](profile/README.md) |
 | Work on an application | The README in its repository |
-| Try a pull request in a real environment | [Shared dev](docs/shared-dev.md) |
+| Try a pull request, `main` or a release in a real environment | [Shared dev](docs/shared-dev.md) |
 | Release an application | [Release an application](docs/releasing-applications.md) |
 | Fix production while a test release is on staging | [Release a hotfix](docs/hotfixes.md) |
 | Release a shared package | [Release a package](docs/releasing-packages.md) |
 | Fix a release that failed | [Release recovery](docs/release-recovery.md) |
 | Deploy, or change something in production | [csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/README.md) |
+| Let a coding agent deploy to dev and sign in there | [Coding agents on dev](docs/agents-on-dev.md) |
 | Report, triage or pick up an issue | [Issue tracker](docs/issue-tracker.md) |
 | Write documentation | [Documentation conventions](docs/documentation.md) |
 | Understand the choir itself: its year, its people and its words | [How the choir works (private)](https://github.com/chalmers-choir/webmasteriet-docs/blob/main/choir/README.md) |
@@ -25,7 +26,7 @@ Less often:
 
 | I want to | Go to |
 | --- | --- |
-| Start a new application | [Application contract](docs/application-contract.md), then [CI](docs/continuous-integration.md) and [release setup](docs/release-setup.md) |
+| Start a new application | [Application contract](docs/application-contract.md), [file storage](docs/storage.md), then [CI](docs/continuous-integration.md) and [release setup](docs/release-setup.md) |
 | Add a repository, or change branch protection | [Repository settings](docs/repository-settings.md) |
 | Change the shared workflows or scripts | [Scripts](scripts/README.md), then [workflow versions](docs/workflow-versions.md) |
 

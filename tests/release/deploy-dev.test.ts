@@ -11,10 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 type Workflow = {
-	jobs: Record<
-		string,
-		{ if?: string; steps: { name?: string; run?: string }[] }
-	>;
+	jobs: Record<string, { steps: { name?: string; run?: string }[] }>;
 };
 const { jobs } = Bun.YAML.parse(
 	readFileSync(
@@ -32,6 +29,8 @@ beforeEach(() => {
 
 afterEach(() => rmSync(work, { recursive: true, force: true }));
 
+const outputs = () => readFileSync(join(work, "output"), "utf8");
+
 /** Runs a named step after `mock`, which defines the commands it calls as functions. */
 function step(name: string, mock: string, env: Record<string, string>) {
 	const script = Object.values(jobs)
@@ -43,6 +42,7 @@ function step(name: string, mock: string, env: Record<string, string>) {
 		env: {
 			...process.env,
 			GH_TOKEN: "fixture",
+			VERSION: "pull request",
 			GITHUB_ACTOR: "writer",
 			GITHUB_EVENT_NAME: "issue_comment",
 			GITHUB_EVENT_PATH: "event",
@@ -81,13 +81,41 @@ for (const [role, app, allowed] of [
           *) exit 1 ;;
         esac
       }`;
-		const { ok } = step("Resolve open same-repository PR", mock, {
+		const { ok } = step("Resolve what to deploy", mock, {
 			ROLE: role,
 			APP: app,
 			GITHUB_REPOSITORY: "chalmers-choir/" + app,
 		});
 		expect(ok).toBe(allowed);
 		expect(existsSync(join(work, "reacted"))).toBe(allowed);
+	});
+
+for (const [version, resolved] of [
+	["main", "sha=" + "c".repeat(40)],
+	["stable", "release=1.2.0"],
+	// Without a number.
+	["pull request", undefined],
+	["production", undefined],
+] as const)
+	test(`"${version}" gives ${resolved ?? "an error"}`, () => {
+		const mock = `
+      gh() {
+        case "$*" in
+          */permission*) echo write ;;
+          */commits/HEAD*) echo ${"c".repeat(40)} ;;
+          */releases/latest*) echo v1.2.0 ;;
+          *) exit 1 ;;
+        esac
+      }`;
+		const { ok } = step("Resolve what to deploy", mock, {
+			APP: "csk-hub",
+			GITHUB_EVENT_NAME: "workflow_dispatch",
+			GITHUB_REPOSITORY: "chalmers-choir/csk-hub",
+			PR: "",
+			VERSION: version,
+		});
+		expect(ok).toBe(resolved !== undefined);
+		if (resolved) expect(outputs().trim().split("\n").at(-1)).toBe(resolved);
 	});
 
 const digest = "sha256:" + "b".repeat(64);
@@ -117,9 +145,10 @@ for (const [app, builds] of Object.entries({
         while [[ "$1" != --metadata-file ]]; do shift; done
         echo '{"containerimage.digest":"${digest}"}' > "$2"
       }`;
-		const { ok } = step("Publish immutable API and web images", mock, {
+		const { ok } = step("Build the images, or find the release's", mock, {
 			APP: app,
 			SHA: "a".repeat(40),
+			RELEASE: "",
 			GITHUB_REPOSITORY: "chalmers-choir/" + app,
 		});
 		expect(ok).toBe(true);
@@ -134,6 +163,26 @@ for (const [app, builds] of Object.entries({
 			expect(lines[index]).toContain(`--tag ${name}`);
 		}
 	});
+
+test("uses a release's images without building them", () => {
+	const mock = `
+    docker() {
+      if [[ $1 == login ]]; then cat >/dev/null; return; fi
+      [[ "$1 $2 $3" == "buildx imagetools inspect" ]] && echo "${digest}"
+    }`;
+	const { ok } = step("Build the images, or find the release's", mock, {
+		APP: "csk-hub",
+		SHA: "",
+		RELEASE: "1.2.0",
+		GITHUB_REPOSITORY: "chalmers-choir/csk-hub",
+	});
+	expect(ok).toBe(true);
+	expect(outputs().trim().split("\n")).toEqual([
+		"version=1.2.0",
+		`api=ghcr.io/chalmers-choir/csk-hub-api:1.2.0@${digest}`,
+		`web=ghcr.io/chalmers-choir/csk-hub-web:1.2.0@${digest}`,
+	]);
+});
 
 for (const [description, web, marker, healthy] of [
 	["waits for the old web image", "web", "old", false],
@@ -158,15 +207,3 @@ for (const [description, web, marker, healthy] of [
 		});
 		expect(ok).toBe(healthy);
 	});
-
-test("comments with the link once the preview is healthy", () => {
-	expect(jobs.confirm!.if).toContain("needs.deploy.result == 'success'");
-	const { output } = step("Link the verified preview", 'gh() { echo "$*"; }', {
-		PREVIEW: "https://preview.test",
-		SHA: "a".repeat(40),
-		GITHUB_REPOSITORY: "org/app",
-		GITHUB_SERVER_URL: "https://github.com",
-	});
-	expect(output).toContain("issues/7/comments");
-	expect(output).toContain("✅ [Shared dev](https://preview.test)");
-});

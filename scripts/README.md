@@ -2,6 +2,7 @@
 
 | Directory | What it holds |
 | --- | --- |
+| [`dev/`](dev) | What the shared workflow for [shared dev](../docs/shared-dev.md) runs: `report.ts` says which versions the applications there have |
 | [`release/`](release) | What the shared workflows run to release applications and packages |
 | [`repository-management/`](repository-management) | The organization's [repository settings](../docs/repository-settings.md), and the script that applies them. No workflow runs it |
 | [`../tests/`](../tests) | The tests, in the same directories |
@@ -27,7 +28,8 @@ Actions doesn't. `--help` shows how, and csk-infra's
 ## Changing them
 
 Run the checks from the root of the repository. They need [Bun](https://bun.sh), `jq`,
-[ShellCheck](https://www.shellcheck.net) and [actionlint](https://github.com/rhysd/actionlint):
+[ShellCheck](https://www.shellcheck.net) and [actionlint](https://github.com/rhysd/actionlint). On macOS,
+install the last three with `brew install jq shellcheck actionlint`. Then run:
 
 ```sh
 bun install
