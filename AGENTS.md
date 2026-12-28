@@ -21,6 +21,10 @@ you work for says wins over both.
   different things in different applications: see the [shared glossary](docs/glossary.md).
 - Update the documentation your change makes untrue in the same pull request. Unfinished work goes in
   GitHub Issues, not in files.
+- Commit tests that protect behavior we intend to maintain. For one-time migrations, backfills and cleanup
+  operations, verify them against disposable fixtures and document the results in the pull request.
+  Keep migration-specific tests only when they protect a supported upgrade path or a lasting invariant.
+  Otherwise, remove the temporary test once verification is complete.
 - Run the checks that cover your change, and say which ones you couldn't run or left failing.
 
 ## Ask a maintainer first
