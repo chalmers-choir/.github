@@ -26,7 +26,8 @@ settings, it MUST use this name:
 
 | Variable | Meaning |
 | --- | --- |
-| `ENVIRONMENT` | `development`, `test`, `preview`, `staging` or `production`. Set by Compose |
+| `ENVIRONMENT` | Deployment tier: `development` (shared DEV), `staging` or `production`. Set by Compose; local test runners may use `test` |
+| `NODE_ENV` | Bun/Node framework runtime mode, not the deployment tier |
 | `APP_ORIGIN` | Public origin, such as `https://bookie.chalmerssangkor.se`, without a trailing slash |
 | `PORT` | Port the server listens on |
 | `LOG_LEVEL` | Lowest level to log, see [Logging](#logging) |
@@ -40,8 +41,12 @@ settings, it MUST use this name:
 | `TRUSTED_PROXIES` | Networks whose forwarded client address is believed |
 
 - Other variables SHOULD be named after what they configure, without the application's name.
-- `NODE_ENV` MUST be `production` in both staging and production. Use `ENVIRONMENT` to tell them
-  apart, and keep production's safeguards on in staging.
+- Every deployed Bun/Node server image MUST run with `NODE_ENV=production`, including shared DEV.
+  Use `ENVIRONMENT` for environment-specific settings, origins, badges and release announcements.
+  Pull request previews run on shared DEV; they are not a separate deployment tier.
+- Local development and tests may use development/test runtime modes. Local-only authentication and
+  disposable fixtures MUST have explicit local safeguards; `ENVIRONMENT=development` alone does not
+  identify a local process or authorize a bypass.
 - Configuration MUST be validated at startup. Treat an empty value as unset, since Compose passes
   unset variables that way. An error names the variable and never prints its value.
 - An application SHOULD refuse to start on an invalid value or a half-configured feature, such as
