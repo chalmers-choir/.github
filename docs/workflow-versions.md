@@ -25,6 +25,13 @@ To find the SHA of a release:
 gh api repos/chalmers-choir/.github/commits/v2.1.0 --jq .sha
 ```
 
+## External actions
+
+Pin repository-based external actions to the full commit SHA of the upstream release. Keep the release tag
+in a comment, as for reusable workflows. Resolve the original tag to its commit before pinning; don't upgrade
+it just to make the pin. Local `./` references do not need a SHA. Renovate maintains these pins on the
+[monthly schedule](releasing-packages.md#dependency-updates).
+
 ## Releasing a new version
 
 Tag this repository when a change to the reusable workflows, or to the scripts they run, should
