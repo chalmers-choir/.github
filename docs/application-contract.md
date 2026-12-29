@@ -135,19 +135,30 @@ A new application MUST take ports that are free in this table.
 
 ## Feature checks
 
-A deployed application SHOULD check every 5 minutes whether it can use what its features need, such as
-storage, email and Hub, and log each result. [CSK Ops](https://github.com/chalmers-choir/csk-ops) shows them,
-and [Grafana's alerts](https://github.com/chalmers-choir/csk-infra/blob/main/docs/observability.md#alerts)
-read them. `@chalmers-choir/maintenance/checks` does this.
+A deployed application with feature diagnostics MUST expose its read-only checks to
+[CSK Ops](https://github.com/chalmers-choir/csk-ops) at `GET /api/ops/feature-health`.
+Require a verified service token for the application's diagnostics read scope and audience.
+Return the application identity, environment, serving version and the current observations.
+Ops requests these every five minutes, logs complete rounds and the source status, and
+[Grafana alerts](https://github.com/chalmers-choir/csk-infra/blob/main/docs/observability.md#alerts)
+read those reports. Do not run a second periodic feature-check reporter. Keep any temporary
+[rollout exceptions](https://github.com/chalmers-choir/csk-infra/blob/main/docs/observability.md#health)
+until their replacement has been verified.
 
-Each result is an `info` entry with the `msg` `feature.checked` and these fields:
+Use `@chalmers-choir/maintenance/checks` for the per-feature runner, with the shared ordinary
+and SMTP cache policies. A check MUST preserve the actual observation time when reusing a
+result. Reuse is per process and per feature, not a schedule or a guarantee that the feature
+is currently available. Ops uses the result's declared reuse duration to evaluate freshness
+independently of how recently it collected a complete round.
 
 | Field | Present | Value |
 | --- | --- | --- |
 | `feature` | Always | Fixed name, such as `email`. `database` and `public-address` are the same in every application |
 | `state` | Always | `ok`, `failed`, or `off` when the feature is not configured |
+| `checkedAt` | Always | UTC timestamp of the actual observation; unchanged when reused |
+| `reuseMs` | Always | How long this result may be reused, in milliseconds (zero when not reused) |
 | `durationMs` | When it was checked | Whole milliseconds |
-| `reason` | When it failed | Short code, such as `timeout`. Never an error message, address or setting |
+| `reason` | When it failed | Safe reason code. Never an error message, address or setting |
 
 - `public-address` fetches the application's own `/api/health` through `APP_ORIGIN`.
 - A check MUST NOT change anything, send a message or create a payment.
