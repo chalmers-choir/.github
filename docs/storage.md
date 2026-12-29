@@ -50,6 +50,12 @@ Unit tests MAY inject a fake. Integration jobs MUST start disposable Garage with
 exercise real CRUD, denied access and outages, and fail when the fixture is unavailable. Never use
 deployed storage. Add automated convention checks after adoption where reliable.
 
-Applications MUST report read-only storage checks via `feature.checked`. Surface missing objects,
-failed access and cleanup backlog without sensitive details. Keep `/api/health` and deployment
-rollback decisions database-only.
+Applications MUST report read-only storage checks via `feature.checked`. Surface missing objects
+and failed access without sensitive details. Keep `/api/health` and deployment rollback decisions
+database-only. Cleanup backlog is a maintenance diagnostic, not a feature-health failure.
+
+Run managed-file cleanup once at application startup, after dependencies are ready, without blocking
+serving requests. Expose the same cleanup as a manual maintenance command. Keep cleanup bounded and
+retryable; do not introduce periodic timers or a separate cleanup worker. Retired files become eligible
+for deletion after their retention period; run manual cleanup between deployments when needed to meet
+retention requirements.
