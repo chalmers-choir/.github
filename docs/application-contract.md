@@ -34,13 +34,18 @@ settings, it MUST use this name:
 | `DATABASE_URL` | PostgreSQL connection string |
 | `REDIS_URL` | Redis connection string |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | [File storage](storage.md) |
-| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Sign-in through Hub |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Hub Login Client credentials |
+| `API_CLIENT_ID`, `API_CLIENT_SECRET` | Independent Hub Service Client credentials for outgoing machine calls |
+| `HUB_ISSUER` | Explicit issuer for third-party or isolated local configuration; first-party deployments derive it from their tier |
 | `COOKIE_SECRET` | Separate random secret for sign-in transaction and session cookies |
 | `EMAIL_MODE` | `smtp` sends email, `log` only logs that it would have. Defaults to `log` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Outgoing email |
 | `TRUSTED_PROXIES` | Networks whose forwarded client address is believed |
 
 - Other variables SHOULD be named after what they configure, without the application's name.
+  Use the same names in infrastructure stack settings and the application wherever possible.
+- Shared capability packages SHOULD read and validate their own settings; application code declares
+  the capability and its domain-specific policy, rather than translating individual environment variables.
 - Every deployed Bun/Node server image MUST run with `NODE_ENV=production`, including shared DEV.
   Use `ENVIRONMENT` for environment-specific settings, origins, badges and release announcements.
   Pull request previews run on shared DEV; they are not a separate deployment tier.
@@ -91,9 +96,25 @@ policy is separate. Use the application's approved roles and local or emergency 
   rules, emergency access, Bookie's volunteer and bearer-token flows, and Klokkylen's encrypted Hub-token
   handling. Do not extend admin privileges until its role-change revocation path is verified.
 
-Use the shared sign-in/session package in csk-shared once available. Verify sign-in, expiry, logout,
+Use `@chalmers-choir/auth` with `@chalmers-choir/runtime` for the sign-in/session capability.
+First-party applications derive the exact Hub issuer from the validated deployed runtime;
+local and independent third-party integrations use explicit issuer configuration. Resolving an issuer
+alone MUST NOT enable optional sign-in. Verify sign-in, expiry, logout,
 role changes and invalid tokens on DEV or staging before releasing any adopting application. Deploy
 the separate cookie secret first, and keep local-only authentication disabled outside local development.
+
+## Service API access
+
+- An app that signs users in and makes machine API calls MUST use separate Login and Service Clients,
+  with independent credential pairs. Never fall back to Login Client credentials for machine calls.
+- Use `@chalmers-choir/api` to acquire/cache machine tokens and verify inbound API access. First-party
+  clients derive the target origin and Hub issuer from the target tier. A receiver needs its own
+  validated origin and an explicit scope, not another client secret or caller ID allowlist.
+- Verify exact issuer, audience, signature, token kind, expiry and required scope before authorization;
+  the application owns the business permission and operation. Delegated user calls use the Login
+  Client and an authorized user token, not a Service Client identity.
+- Ops deliberately targets multiple tiers: its independent credential map must remain scoped to each
+  target environment, with production writes limited to production Ops.
 
 ## Local development
 
