@@ -69,6 +69,20 @@ function plan() {
 	const old = version(base),
 		v = version(sha);
 	const tags = git("tag", "--list").split("\n");
+	let releases:
+		| {
+				tag_name: string;
+				draft: boolean;
+				prerelease: boolean;
+				published_at: string | null;
+		  }[]
+		| undefined;
+	const releaseHistory = (): NonNullable<typeof releases> =>
+		(releases ??= api(
+			"/releases?per_page=100",
+			"--paginate",
+			"--slurp",
+		).flat());
 	const priorVersion = tags
 		.filter((t) => t.startsWith(prefix))
 		.map((t) => t.slice(prefix.length))
@@ -83,21 +97,27 @@ function plan() {
 		api("/commits/" + sha + "/pulls").find(
 			(p: any) => p.merged_at && p.base.ref === branch,
 		);
-	if (
-		exists(sha, config) &&
-		(changed ||
-			git("diff", "--name-only", base, sha, "--", config, "releases").length)
-	) {
-		const labels = (pr ?? merged())?.labels ?? [];
+	if (!pkg && exists(sha, config)) {
+		const labels = changed ? ((pr ?? merged())?.labels ?? []) : [];
 		const skip = labels.some((l: any) => l.name === "skip-whats-new");
 		try {
+			const publishedTags = releaseHistory()
+				.filter(
+					(r) =>
+						r.draft === false && r.published_at && tags.includes(r.tag_name),
+				)
+				.map((r) => r.tag_name);
 			announcement = execFileSync(
 				"bunx",
 				[
-					"@chalmers-choir/release-notes@0.2.0",
+					"@chalmers-choir/release-notes@0.3.0",
 					"validate",
 					base,
 					sha,
+					"--published-tags",
+					JSON.stringify(publishedTags),
+					"--proposed-version",
+					changed ? v : "",
 					...(skip ? ["--skip"] : []),
 				],
 				{
@@ -157,7 +177,7 @@ function plan() {
 		throw Error("Tag already in use");
 	if (pkg && tags.includes(pkg + "-v" + v))
 		throw Error("Legacy tag already exists");
-	const history = api("/releases?per_page=100", "--paginate", "--slurp").flat();
+	const history = releaseHistory();
 	const existing = history.find((r: any) => r.tag_name === tag);
 	if (
 		existing &&

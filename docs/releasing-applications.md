@@ -32,3 +32,13 @@ For publishing a new version of an application that is already
 
 If something fails, go to [Release recovery](release-recovery.md). To undo a deployed release,
 [roll back in csk-infra](https://github.com/chalmers-choir/csk-infra/blob/main/docs/releases.md#roll-back).
+
+## Correct the user-facing release history
+
+Add, edit or remove files in `releases/` in an ordinary pull request without changing `VERSION`.
+Every announcement must correspond to a published GitHub Release with the matching tag (stable or
+prerelease); the proposed new version in a release PR is the only exception. Releases need not have
+announcements. A new release without one still needs `skip-whats-new`.
+
+The ordinary PR does not publish a release, move a tag or rebuild old images. The updated history is
+included in the application's next deployment built from the changed files.
