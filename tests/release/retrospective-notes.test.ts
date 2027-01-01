@@ -97,7 +97,7 @@ test "$FAIL_NOTES" != yes
 			{ mode: 0o755 },
 		);
 
-		const run = (before: string, fail = false) => {
+		const run = (before: string, fail = false, allowPublish = true) => {
 			rmSync(cwd + "/output", { force: true });
 			writeFileSync(cwd + "/api-calls", "");
 			writeFileSync(
@@ -113,6 +113,7 @@ test "$FAIL_NOTES" != yes
 						PATH: cwd + ":" + process.env.PATH,
 						CASE: cwd,
 						FAIL_NOTES: fail ? "yes" : "",
+						ALLOW_PUBLISH: String(allowPublish),
 						GH_TOKEN: "fixture-token",
 						GITHUB_REPOSITORY: "example/app",
 						GITHUB_OUTPUT: cwd + "/output",
@@ -123,7 +124,7 @@ test "$FAIL_NOTES" != yes
 		};
 		const args = () => readFileSync(cwd + "/args", "utf8").split("\n");
 		const calls = () => readFileSync(cwd + "/api-calls", "utf8");
-		expect(run(base).exitCode).toBe(0);
+		expect(run(base, false, false).exitCode).toBe(0);
 		expect(args().slice(4, 8)).toEqual([
 			"--published-tags",
 			JSON.stringify(["v0.2.0", "v0.1.0"]),
@@ -139,9 +140,9 @@ test "$FAIL_NOTES" != yes
 		const previous = git("rev-parse", "HEAD");
 		write("releases/v0.1.1.json", note("0.1.1"));
 		const draft = commit("0.2.0");
-		expect(run(previous, true).exitCode).not.toBe(0);
+		expect(run(previous, true, false).exitCode).not.toBe(0);
 		commit("0.2.0");
-		expect(run(draft, true).exitCode).not.toBe(0);
+		expect(run(draft, true, false).exitCode).not.toBe(0);
 		expect(existsSync(cwd + "/output")).toBe(false);
 		rmSync(source + "/releases/v0.1.1.json");
 		const beforeBump = commit("0.2.0");

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { announcementPreview } from "./announcement";
+import { readReleaseVersion, valid } from "./version";
 
 process.chdir("source");
 const run = (cmd: string, ...args: string[]) =>
@@ -18,15 +19,7 @@ const file = pkg ? "packages/" + pkg + "/package.json" : "VERSION";
 const prefix = pkg ? pkg + "/v" : "v";
 const read = (ref: string, f: string) => git("show", ref + ":" + f);
 const exists = (ref: string, f: string) => !!git("ls-tree", ref, "--", f);
-function version(ref: string) {
-	if (!exists(ref, file)) return "";
-	const raw = read(ref, file);
-	if (!pkg) return raw;
-	const manifest = JSON.parse(raw);
-	if (manifest.name !== "@chalmers-choir/" + pkg)
-		throw Error("Unexpected package name");
-	return manifest.version;
-}
+const version = (ref: string) => readReleaseVersion(git, ref, file, pkg);
 // Hotfixes come from release/X.Y while the default branch is on its way to a later version.
 const branch: string = pr
 	? pr.base.ref
@@ -48,20 +41,6 @@ function comment(message: string) {
 		old ? "PATCH" : "POST",
 		"-f",
 		"body=" + marker + "\n" + (message || "No release proposed."),
-	);
-}
-
-export function valid(v: string) {
-	return (
-		typeof v === "string" &&
-		v.length <= 128 &&
-		/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$/.test(
-			v,
-		) &&
-		!v
-			.slice(v.indexOf("-") + 1)
-			.split(".")
-			.some((p) => /^0\d+$/.test(p))
 	);
 }
 
@@ -90,6 +69,10 @@ function plan() {
 		.sort((a, b) => Bun.semver.order(b, a))[0];
 	const initial = !old && !pkg && priorVersion === v && valid(v);
 	const changed = old !== v && !initial;
+	// An opted-in caller may validate a non-release merge without running CI.
+	// Never create a tag if that caller did not verify this push's commit.
+	if (!pr && changed && process.env.ALLOW_PUBLISH === "false")
+		throw Error("Publishing requires the checks for this commit to pass");
 	const config = "release-notes.config.json";
 	let announcement = "";
 	let validationFailure: unknown;
