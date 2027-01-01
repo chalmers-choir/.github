@@ -26,6 +26,8 @@ you work for says wins over both.
   Keep migration-specific tests only when they protect a supported upgrade path or a lasting invariant.
   Otherwise, remove the temporary test once verification is complete.
 - Run the checks that cover your change, and say which ones you couldn't run or left failing.
+- When opening or reviewing an application pull request, apply its [release category label](docs/issue-tracker.md#release-category-labels)
+  before requesting review or merging. Don't leave a categorisable change to the catch-all.
 
 ## Ask a maintainer first
 

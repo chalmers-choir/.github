@@ -39,6 +39,25 @@ Every repository has them. A new repository needs them created with these names.
 **PRs as a request surface: no.** Only issues are triaged, not pull requests from outside the
 organization.
 
+## Release category labels
+
+Application repositories use `.github/release.yml` to group merged pull requests in GitHub Release
+notes. When opening a pull request, apply the most appropriate category based on its actual changes:
+
+| Label | Change |
+| --- | --- |
+| `breaking` | Incompatible API, configuration, schema or behavioral changes |
+| `enhancement` | New features and user-facing improvements |
+| `bug` | Fixes to incorrect behavior |
+| `dependencies` | Dependency updates, including Renovate |
+| `maintenance` | Refactors, internal cleanup, tooling and documentation |
+
+Use the target repository's configured labels; create a missing configured label rather than
+silently leaving a PR in Other improvements. Categories are separate from issue triage labels.
+Recheck the category when reviewing or merging, including bot PRs. Preserve other labels.
+Use `release-only` for a PR that only bumps the version and adds release notes, not for feature or
+fix PRs. See [Releasing](releasing.md).
+
 ## Planning larger work
 
 The `wayfinder` skill splits a large question into tickets under one issue, the map.
