@@ -77,6 +77,12 @@
       "allowedVersions": "<7"
     },
     {
+      "description": "Keep Hey API generators on cross-spawn 7 until upstream supports v8.",
+      "matchPackageNames": ["cross-spawn"],
+      "matchFileNames": ["tools/openapi-client/package.json"],
+      "allowedVersions": "<8"
+    },
+    {
       "matchPackageNames": ["drizzle-orm", "drizzle-kit"],
       "matchUpdateTypes": ["major"],
       "groupName": "Drizzle major"
