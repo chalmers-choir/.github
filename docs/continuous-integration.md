@@ -46,3 +46,49 @@ A new commit cancels the run for the previous one in the same pull request. Afte
 workflow runs the same checks on the merged commit before it publishes anything.
 
 Libraries, csk-infra and this repository have their own workflows, because there is only one of each.
+
+## Optional release preflight
+
+For applications where the maintainer has agreed to avoid repeating CI on ordinary non-release merges,
+[`app-release-preflight.yml`](../.github/workflows/app-release-preflight.yml) is a read-only check before the
+caller starts CI on a branch push. It only skips repeat CI when the exact push has the same valid `VERSION`
+as its previous commit and that version has an ancestral tag and a published GitHub Release. Version changes,
+new branches, unclear history and incomplete releases keep the full checks. PR checks never change.
+
+This opt-in trades merged-commit testing on non-release pushes for faster, cheaper ordinary merges. A PR's
+checks may have run before another PR merged, so they do not prove that the new combined main tree is green.
+Every release push still runs CI on that exact commit before publishing.
+
+Keep the release planner on non-release pushes as well, so it still validates announcement history. In the
+application release workflow, pin preflight and app-release to the same released commit and wire the jobs
+as follows; keep the existing release permissions, secrets and image/migration inputs:
+
+```yaml
+jobs:
+  preflight:
+    if: github.event_name == 'push'
+    uses: chalmers-choir/.github/.github/workflows/app-release-preflight.yml@<commit SHA> # <version>
+
+  checks:
+    needs: preflight
+    if: github.event_name == 'push' && needs.preflight.outputs.checks-required != 'false'
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: [preflight, checks]
+    if: >-
+      !cancelled() && (github.event_name == 'pull_request' ||
+      (needs.preflight.result == 'success' &&
+      (needs.checks.result == 'success' ||
+      (needs.preflight.outputs.checks-required == 'false' && needs.checks.result == 'skipped'))))
+    uses: chalmers-choir/.github/.github/workflows/app-release.yml@<commit SHA> # <version>
+    with:
+      allow-publish: ${{ needs.checks.result == 'success' }}
+      # Keep the existing migrations and images inputs.
+```
+
+The caller runs its whole CI workflow on a release push, including any extra jobs such as Garage integration
+or release-image tests. Only successful checks permit publishing; if the planner detects a version change on
+a validation-only push, it fails before tagging. A failed/cancelled preflight never permits a release, and the
+required PR CI and Release checks retain their names. A failed release still follows
+[release recovery](release-recovery.md). Existing callers retain full push CI until they opt in.

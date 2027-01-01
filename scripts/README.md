@@ -15,6 +15,7 @@ A workflow checks out the calling repository as `source` and this one, at the wo
 | Script | What it does |
 | --- | --- |
 | `plan.ts` | Checks a version, writes the preview, and tags the merged commit. Uses `announcement.ts` for the announcement in the preview |
+| `preflight.ts` | Read-only decision whether to repeat CI for an application push; uses the planner's version-reading rules |
 | `publish.sh` | Publishes an application's images with `release-images.sh`, or accepts identical ones that exist |
 | `npm.ts` | Publishes a package to npm, or accepts an identical one that exists |
 | `finish.sh` | Creates the GitHub Release |

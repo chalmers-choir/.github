@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 
-for (const [version, expected, bootstrap] of [
+for (const [version, expected, bootstrap, allowPublish] of [
 	["0.7.0", "latest"],
 	["0.7.0-rc.1", "rc"],
 	["0.6.0", ""],
@@ -14,8 +14,16 @@ for (const [version, expected, bootstrap] of [
 	["0.6.0", "", true],
 	["0.7.0", "latest", true],
 	["0.5.0", null, true],
-] as [string, string | null, boolean?][]) {
-	test((bootstrap ? "added " : "merged ") + version, () => {
+	["0.7.0", null, false, false],
+	["0.6.0", "", false, false],
+] as [string, string | null, boolean?, boolean?][]) {
+	const title =
+		allowPublish === false
+			? "validate only "
+			: bootstrap
+				? "added "
+				: "merged ";
+	test(title + version, () => {
 		const cwd = mkdtempSync(tmpdir() + "/plan-");
 		try {
 			mkdirSync(cwd + "/source");
@@ -60,6 +68,7 @@ for (const [version, expected, bootstrap] of [
 			writeFileSync(
 				cwd + "/gh",
 				`#!/bin/sh
+printf '%s\\n' "$*" >> "$GITHUB_OUTPUT.calls"
 case "$2" in
  */pulls) echo '[{"merged_at":"today","base":{"ref":"main"}}]' ;;
  */releases/generate-notes) echo '{"body":"generated"}' ;;
@@ -76,6 +85,7 @@ esac`,
 						...process.env,
 						PATH: cwd + ":" + process.env.PATH,
 						GITHUB_OUTPUT: cwd + "/output",
+						ALLOW_PUBLISH: String(allowPublish !== false),
 						GITHUB_EVENT_PATH: cwd + "/event",
 					},
 				},
@@ -86,6 +96,10 @@ esac`,
 					require("node:fs").readFileSync(cwd + "/output", "utf8"),
 				).toContain("channel=" + expected);
 			else expect(require("node:fs").existsSync(cwd + "/output")).toBe(false);
+			if (allowPublish === false)
+				expect(require("node:fs").existsSync(cwd + "/output.calls")).toBe(
+					false,
+				);
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });
 		}
