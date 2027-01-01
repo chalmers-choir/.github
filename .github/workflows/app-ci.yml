@@ -11,6 +11,10 @@ on:
         description: Run test:e2e with PostgreSQL in TEST_DATABASE_URL and Chromium installed.
         type: boolean
         default: false
+      e2e-shards:
+        description: Split test:e2e across this many machines, from 1 to 4.
+        type: number
+        default: 1
       redis:
         description: Also start Redis for integration and e2e, in REDIS_URL.
         type: boolean
@@ -134,10 +138,16 @@ jobs:
       - run: bun run test:integration
 
   e2e:
-    name: Browser tests
+    name: Browser tests${{ inputs.e2e-shards > 1 && format(' ({0}/{1})', matrix.shard, inputs.e2e-shards) || '' }}
     if: inputs.e2e
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      # Every shard runs, so one push shows every failure.
+      fail-fast: false
+      matrix:
+        # The shards to run for 0, 1, 2, 3 and 4 machines. Expressions can't count.
+        shard: ${{ fromJSON('[[], [1], [1, 2], [1, 2, 3], [1, 2, 3, 4]]')[inputs.e2e-shards] }}
     env: *test-env
     steps:
       - *start-services
@@ -150,11 +160,14 @@ jobs:
         working-directory: ${{ inputs.playwright-directory }}
         run: bunx playwright install --only-shell chromium
       - *wait-for-services
-      - run: bun run test:e2e
+      - name: Run the browser tests
+        env:
+          SHARD: ${{ inputs.e2e-shards > 1 && format('{0}/{1}', matrix.shard, inputs.e2e-shards) || '' }}
+        run: bun run test:e2e ${SHARD:+"--shard=$SHARD"}
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: failure()
         with:
-          name: browser-test-results
+          name: browser-test-results${{ inputs.e2e-shards > 1 && format('-{0}', matrix.shard) || '' }}
           path: |
             **/test-results/
             !**/node_modules/**

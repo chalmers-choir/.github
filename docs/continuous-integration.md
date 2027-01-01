@@ -20,6 +20,7 @@ for Node-based tooling. The production application runtime still follows its own
    | --- | --- |
    | `integration` | has `test:integration` |
    | `e2e` | has `test:e2e` |
+   | `e2e-shards` | waits longest for its browser tests. Give the number of machines to split them across, up to 4 |
    | `redis` | needs Redis in those tests |
    | `audit` | has no known vulnerable dependencies, and should stay that way |
    | `playwright-directory` | has Playwright in a workspace, such as `apps/web` |
@@ -37,7 +38,7 @@ application needs go in jobs of their own in the same file, and are required sep
 | Checks | `format:check`, `lint`, `typecheck`, `test:unit`, `db:check` and `check:generated`, then [actionlint](https://github.com/rhysd/actionlint) on the workflows. Fails if a check changed a committed file |
 | Build | `build` |
 | Integration tests | `test:integration`, with PostgreSQL in `TEST_DATABASE_URL` |
-| Browser tests | `test:e2e`, with the same database. Traces of failed tests are kept for 7 days |
+| Browser tests | `test:e2e`, with the same database. With `e2e-shards`, each machine runs its share. Traces of failed tests are kept for 7 days |
 | Dependency audit | `bun audit` for every committed Bun lockfile, including independent tools, in pull requests only |
 | CI gate | Fails unless every job that the inputs ask for passed |
 
