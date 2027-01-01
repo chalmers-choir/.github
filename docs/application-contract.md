@@ -277,7 +277,7 @@ These MUST have these names if the application has something for them to do:
   their own database there and never touch the one in `DATABASE_URL`.
 - Tests MUST fail, not skip, when a service they need is missing.
 - `test:e2e` MUST build and start what it tests, and leave Playwright's traces in a `test-results`
-  directory.
+  directory. To split it across machines, it MUST pass `--shard` on to Playwright.
 
 The shared [CI workflow](continuous-integration.md) runs the checks on every pull request.
 
