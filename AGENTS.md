@@ -29,6 +29,33 @@ you work for says wins over both.
 - When opening or reviewing an application pull request, apply its [release category label](docs/issue-tracker.md#release-category-labels)
   before requesting review or merging. Don't leave a categorisable change to the catch-all.
 
+## Performance and maintainability
+
+Treat these as part of ordinary feature work and review, not a separate optimization pass.
+
+- Keep code readable: use domain names, clear module boundaries and the existing framework patterns.
+  Share behavior with a real common responsibility, not code that merely looks alike.
+  Avoid speculative abstractions, dependencies and unrelated rewrites.
+- Trace reads and writes end to end. Select only needed fields, avoid redundant SQL and N+1 reads,
+  batch related lookups where it helps, and bound concurrency, large lists and payloads. Keep transactions short,
+  but preserve the locks and snapshots needed for correctness and authorization.
+- Reuse existing query data and avoid duplicate requests. Invalidate only the affected records and
+  summaries after writes or live updates; keep a safe recovery path. Account for cache freshness,
+  permissions, session changes and other tabs. Never treat a cached permission as server authority.
+- Prefetch likely destinations in bounded, role-aware background work; do not fetch every linked
+  record. Prefer instant feedback and optimistic updates when the outcome is predictable, with
+  rollback or reconciliation against authoritative server results. Keep capacity and other contested
+  business rules server-authoritative.
+- Keep the UI responsive on slower phones: limit unnecessary rendering, layout and painting,
+  prefer transform/opacity animations over repeated layout or animated blur, respect reduced motion,
+  and keep heavy code off unrelated routes.
+  Use the framework's existing optimization mechanisms before adding manual memoization.
+- When performance motivates a change, identify the bottleneck and compare representative
+  before/after request counts, SQL, payloads or interaction timings as appropriate. Distinguish
+  measured gains from estimates, and explain the costs and any correctness tradeoffs.
+
+Keep application-specific patterns in that application's existing architecture and development guides.
+
 ## Ask a maintainer first
 
 - Merging, releasing and deploying each need a maintainer's yes. In `csk-infra`, merging to `main` deploys.
